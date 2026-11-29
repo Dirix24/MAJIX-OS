@@ -10,7 +10,7 @@
       "distribution": "Debian 13 trixie",
       "architectures_used": ["amd64"],
       "status": "Base integrada por paquetes Debian",
-      "integration": "live-build, live-boot, live-config y live-tools; argumentos quickusbmodules y noeject"
+      "integration": "live-build, live-boot, live-config y live-tools; argumento noeject por defecto y quickusbmodules optativo"
     },
     {
       "name": "LUO-MAX",

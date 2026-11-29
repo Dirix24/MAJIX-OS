@@ -5,7 +5,7 @@ set -eu
 persistence_options="persistence persistence-media=removable-usb persistence-storage=filesystem persistence-encryption=none persistence-label=MAJIX_DATA"
 temporary_options="${LB_BOOTAPPEND_LIVE%" $persistence_options"}"
 test "$temporary_options" != "$LB_BOOTAPPEND_LIVE"
-compatible_options=$(printf '%s\n' "$LB_BOOTAPPEND_LIVE" | sed 's/ quickusbmodules / /')
+fast_options="$LB_BOOTAPPEND_LIVE quickusbmodules"
 
 test -s isolinux/live.cfg
 test -s boot/grub/grub.cfg
@@ -24,11 +24,11 @@ label majix-safe-graphics
     linux /live/vmlinuz
     initrd /live/initrd.img
     append ${LB_BOOTAPPEND_LIVE} nomodeset plymouth.enable=0
-label majix-compatible
-    menu label MAJIX OS - USB compatible
+label majix-usb-fast
+    menu label MAJIX OS - USB rapido (experimental)
     linux /live/vmlinuz
     initrd /live/initrd.img
-    append ${compatible_options}
+    append ${fast_options}
 SYSLINUX
 
 cat >> boot/grub/grub.cfg <<GRUB
@@ -41,8 +41,8 @@ menuentry "MAJIX OS - Graficos seguros" {
     linux /live/vmlinuz ${LB_BOOTAPPEND_LIVE} nomodeset plymouth.enable=0 findiso=\${iso_path}
     initrd /live/initrd.img
 }
-menuentry "MAJIX OS - USB compatible" {
-    linux /live/vmlinuz ${compatible_options} findiso=\${iso_path}
+menuentry "MAJIX OS - USB rapido (experimental)" {
+    linux /live/vmlinuz ${fast_options} findiso=\${iso_path}
     initrd /live/initrd.img
 }
 GRUB

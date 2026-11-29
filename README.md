@@ -41,7 +41,7 @@ La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramienta
 ### Arranque, teclado y diagnóstico
 
 - La M pulsa mientras Plymouth acompaña el arranque real. La bienvenida de KDE queda deshabilitada.
-- El modo normal evita la espera fija de sondeo USB de Debian Live y la pausa de expulsión al apagar. **MAJIX OS - USB compatible** conserva el sondeo completo para dispositivos que tardan en responder.
+- El modo normal usa el sondeo completo del USB y evita la pausa de expulsión al apagar. **MAJIX OS - USB rápido (experimental)** omite la espera de sondeo. Si el almacenamiento tarda en responder, usa el modo normal para que se detecte la persistencia.
 - Escribe `fastfetch` en Konsole para ver la M y los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
 - Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio y ZRAM sin hacer pruebas de escritura sobre el USB.
 - Tec Universal incluye **Seguridad defensiva** bajo demanda. Ofrece auditoría local, verificación de paquetes, análisis de archivos y utilidades AppArmor.
