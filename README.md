@@ -48,7 +48,7 @@ La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramienta
 - Plymouth muestra un círculo que se divide en tres puntos. Los trazos revelan una sola M dentro del hexágono mientras avanza el arranque. La bienvenida de KDE queda deshabilitada.
 - El menú muestra **Iniciar MAJIX OS**. En un USB Alpha 6 con una imagen preparada aparece también **Actualizaciones USB (UEFI)**. El arranque normal usa el sondeo completo del USB y omite la pausa de expulsión al apagar.
 - El Centro de control incluye **Apagar** y **Reiniciar** con confirmación. Muestra si logind aceptó o rechazó la solicitud. El estado del sistema se consulta en segundo plano. Por defecto, KDE no bloquea la sesión al suspender. El bloqueo manual y por inactividad siguen disponibles.
-- Escribe `fastfetch` en Konsole para ver el emblema hexagonal en cian y azul junto a los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
+- Escribe `fastfetch` en Konsole para ver el emblema ASCII hexagonal en cian, azul y violeta junto a los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
 - Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio, ZRAM y la presión de memoria, E/S y CPU sin hacer pruebas de escritura sobre el USB.
 - Tec Universal incluye **Seguridad defensiva** bajo demanda. Ofrece auditoría local, verificación de paquetes, análisis de archivos y utilidades AppArmor.
 

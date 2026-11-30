@@ -1,8 +1,7 @@
 {
   "logo": {
-    "type": "file",
+    "type": "file-raw",
     "source": "/usr/share/majix/fastfetch-logo.txt",
-    "color": {"1": "cyan", "2": "blue"},
     "padding": {"right": 3}
   },
   "modules": ["os", "host", "kernel", "uptime", "de", "terminal", "cpu", "gpu", "memory", "disk"]
