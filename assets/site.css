@@ -38,7 +38,7 @@ h1 em{color:var(--accent);font-style:normal}
 .window-bar i{width:.46rem;height:.46rem;border-radius:50%;background:#507391}
 .window-bar i:first-child{background:var(--accent)}
 .window-bar span{margin-inline:auto}
-.window img{width:100%;aspect-ratio:1.65;object-fit:cover}
+.window img{width:100%;aspect-ratio:1366/768;object-fit:cover}
 .section{padding-block:3.7rem}
 .band{background:#0c1524;border-block:1px solid #1e2e43}
 h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em;margin-bottom:1.5rem}
@@ -58,7 +58,7 @@ h3{font-size:1.23rem;letter-spacing:-.02em;margin-bottom:.75rem}
 .digest{overflow-wrap:anywhere}
 .note{margin-top:1rem}
 .gallery figure{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:.9rem}
-.gallery img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.gallery img{width:100%;aspect-ratio:1366/768;object-fit:cover}
 .gallery figcaption{padding:.7rem 1rem}
 pre{margin:.6rem 0 1rem;background:#080f1c;border:1px solid var(--line);border-radius:.5rem;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywhere}
 code{font-family:ui-monospace,monospace;color:#a8fcf6;font-size:.9em;overflow-wrap:anywhere}
