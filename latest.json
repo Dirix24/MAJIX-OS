@@ -1,17 +1,25 @@
 {
   "schema": 1,
-  "commit": "8ed5c648f22351a1eb8a96888ec7d7346655b6c3",
-  "run_id": 46490377768,
-  "run_number": 29,
-  "version": "0.1.0~alpha.29",
+  "commit": "65fd9fda42fff392d197311fe422c65b9b5ab49f",
+  "run_id": 46515917797,
+  "run_number": 31,
+  "version": "0.1.0~alpha.31",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-11-30T19:15:52Z",
-  "download_size": 2684900416,
-  "artifact_id": 15413705379,
-  "digest": "sha256:669025f798370a80e6f3b0b865daca3c049ab7b702003d23732cefdfeb094293",
-  "expires_at": "2027-02-28T19:00:00Z",
+  "published_at": "2026-11-30T21:36:10Z",
+  "download_size": 2684899481,
+  "artifact_id": 15426470720,
+  "digest": "sha256:6fd72615598a16433fd6609a42f25cfec5ee9ea776a319fbd4e0cff032c923c6",
+  "expires_at": "2027-02-28T21:21:44Z",
   "history": [
+    [
+      "65fd9fda42fff392d197311fe422c65b9b5ab49f",
+      "Reducir bloqueos por presión de memoria en la ISO Live"
+    ],
+    [
+      "39cafeec4671a9f836e98807093145db7bba0e15",
+      "Consultar estado sin bloquear el Centro de control y ajustar suspensión"
+    ],
     [
       "8ed5c648f22351a1eb8a96888ec7d7346655b6c3",
       "Consolidar la comprobación y preparación de actualizaciones Alpha"
