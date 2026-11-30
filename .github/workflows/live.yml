@@ -10,7 +10,7 @@ on:
       - developer/**
       - packaging/**
       - tests/**
-      - branding/plymouth/**
+      - branding/**
       - .github/workflows/live.yml
   workflow_dispatch:
 
