@@ -39,6 +39,29 @@ def release_message(titles, run_id, has_more=False, index=None):
     return "\n".join(lines)
 
 
+def update_titles(index, installed):
+    """Return changes only when the installed build is an ancestor."""
+    candidate = index["commit"]
+    if not SHA.fullmatch(installed) or not SHA.fullmatch(candidate):
+        raise ValueError("Identificador de compilación inválido.")
+    if installed == candidate:
+        return None
+    history = index["history"]
+    if not history or history[0][0] != candidate:
+        raise ValueError("El historial del índice es inconsistente.")
+    titles = []
+    for commit, title in history:
+        if commit == installed:
+            return titles, len(titles) > 12
+        titles.append(title)
+    comparison = github(f"/compare/{installed}...{candidate}?per_page=12")
+    if comparison["status"] != "ahead" or comparison["merge_base_commit"]["sha"] != installed:
+        return None
+    titles = [item["commit"]["message"].splitlines()[0]
+              for item in comparison["commits"] if item["commit"]["message"]]
+    return titles, comparison["ahead_by"] > len(titles)
+
+
 def indexed_update(installed):
     request = Request(INDEX, headers={"User-Agent": "MAJIX-OS", "Cache-Control": "no-cache"})
     try:
@@ -57,11 +80,11 @@ def indexed_update(installed):
             return None
         if installed == candidate:
             return None, "Ya tienes la última imagen verificada de MAJIX OS."
-        titles = []
-        for commit, title in history:
-            if commit == installed:
-                return candidate, release_message(titles[:12], run_id, len(titles) > 12, index)
-            titles.append(title)
+        changes = update_titles(index, installed)
+        if changes is not None:
+            titles, has_more = changes
+            return candidate, release_message(titles[:12], run_id, has_more, index)
+        return None, "La compilación publicada no es posterior a esta imagen."
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         return None
     return None

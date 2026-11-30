@@ -35,6 +35,22 @@ index["architecture"] = "arm64"
 module["github"] = lambda _path: {"workflow_runs": []}
 assert available(current)[0] is None
 index["architecture"] = "amd64"
+older = "c" * 40
+calls = []
+def compare(path):
+    calls.append(path)
+    return {
+        "status": "ahead", "merge_base_commit": {"sha": older}, "ahead_by": 2,
+        "commits": [{"commit": {"message": "Actualización posterior"}}],
+    }
+
+module["github"] = compare
+assert available(older)[0] == new
+assert calls == [f"/compare/{older}...{new}?per_page=12"]
+module["github"] = lambda _path: {"status": "diverged"}
+assert available(older)[0] is None
+module["github"] = lambda _path: {"status": "ahead", "merge_base_commit": {"sha": current}}
+assert available(older)[0] is None
 index["expires_at"] = "2020-01-01T00:00:00Z"
 module["github"] = lambda _path: {"workflow_runs": []}
 assert available(current)[0] is None

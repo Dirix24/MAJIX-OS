@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+from runpy import run_path
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,9 @@ def verified_index():
     with urlopen(request, timeout=10) as response:
         index = json.loads(response.read(128 * 1024))
     digest = index["digest"]
-    if (index["schema"] != 1 or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)
+    if (index["schema"] != 1 or index.get("channel", "alpha") != "alpha"
+            or index.get("architecture", "amd64") != "amd64"
+            or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)
             or datetime.fromisoformat(index["expires_at"]) <= datetime.now(timezone.utc)):
         raise ValueError("El índice es inválido o la imagen ha caducado.")
     return index
@@ -110,9 +113,9 @@ def main():
         directory = update_directory(args.mountpoint.resolve(strict=True))
         index = verified_index()
         installed = Path("/usr/lib/majix-build").read_text().strip()
-        commits = [entry[0] for entry in index["history"]]
-        if not commits or commits[0] != index["commit"] or installed not in commits[1:]:
-            raise ValueError("La imagen publicada debe ser posterior a la imagen de este equipo.")
+        checker = run_path(str(Path(__file__).with_name("majix-build-check")))
+        if checker["update_titles"](index, installed) is None:
+            raise ValueError("La imagen publicada debe ser posterior y compatible con este equipo.")
         target = stage(args.archive, directory, args.slot, index["digest"].removeprefix("sha256:"))
     except (OSError, ValueError, KeyError, TypeError, BadZipFile, subprocess.SubprocessError) as error:
         print(f"Actualización sin aplicar: {error}", file=sys.stderr)

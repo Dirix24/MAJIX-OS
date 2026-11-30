@@ -12,6 +12,15 @@ La ISO desde la que arranca el firmware debe incluir el menú actualizado de GRU
 4. Reinicia y elige **Probar actualizacion A** o **B**. En Alpha 6, estas opciones aparecen dentro de **Actualizaciones USB (UEFI)** cuando hay una imagen preparada. En el USB de Alpha 5 aparecen directamente en el menú principal. La partición que guarda la ISO debe ser distinta de `MAJIX_DATA`, porque Debian Live excluye el dispositivo que aloja la ISO de su búsqueda de persistencia.
 5. Comprueba la persistencia con `majix-storage --require-full` y revisa tus aplicaciones y ajustes.
 
+## Terminal y compatibilidad
+
+Usa `majix-update status` para ver la compilación, el kernel y la persistencia.
+`majix-update check --image` consulta imágenes completas. Los comandos `check`, `refresh` y `apply` conservan su función para el canal de paquetes MAJIX firmado.
+
+Para preparar un ZIP oficial que ya hayas descargado, ejecuta `majix-update upgrade ARTEFACTO.zip MONTAJE --slot A` como usuario con permiso de escritura en la partición de actualizaciones. El comando requiere una ranura libre y comprueba el SHA-256 antes de preparar la imagen.
+
+Si el commit instalado queda fuera del historial del índice, el comprobador y el preparador consultan la ascendencia de ambos commits en el repositorio oficial. Esto requiere conexión y solo admite una compilación publicada posterior. Si GitHub no puede verificar la relación, conserva la imagen en uso.
+
 ## Recuperación
 
 La entrada de fábrica permanece como predeterminada. Selecciona la entrada original o una ranura anterior si la nueva imagen falla. El preparador nunca sobrescribe una ranura ocupada. La selección automática de una versión nueva como predeterminada queda pendiente.
