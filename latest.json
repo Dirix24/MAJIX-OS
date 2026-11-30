@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "commit": "9942732a4ef2aaa77a029dc59408bfe201f833c6",
+  "run_id": 46333539195,
+  "run_number": 24,
+  "artifact_id": 15339612679,
+  "digest": "sha256:dd9148298a18bfda1af633ec291ceb9e1aedf3c73bcc758808cb68d33b01d5ee",
+  "expires_at": "2027-02-28T01:13:05Z",
+  "history": [
+    [
+      "9942732a4ef2aaa77a029dc59408bfe201f833c6",
+      "Publicar actualizaciones verificadas de MAJIX y consultarlas en el escritorio"
+    ],
+    [
+      "fb0c3c3aa2bcb2224726b914a1d0e67617e7084f",
+      "Dejar solo el emblema de MAJIX en Fastfetch"
+    ],
+    [
+      "03a987c7eb30ba969eeb12de3beeae5e15d3c72e",
+      "Mostrar un solo emblema animado y llevar el logo hexagonal a Fastfetch"
+    ],
+    [
+      "0fb01df8cb6ca55aa1761c5877b920e7af75758b",
+      "Priorizar la detección de persistencia en el arranque predeterminado"
+    ],
+    [
+      "f724a2ccab82ed5a3e0595c68e9ab06b6424b1f8",
+      "Animar la M, agilizar el arranque y corregir el apagado Live"
+    ],
+    [
+      "b98f5eb83108123df0c1cc39dd5b2d45bc9d5f27",
+      "Cerrar la prueba de persistencia al verificar el segundo arranque"
+    ],
+    [
+      "a525f5e0fd6225cad5f245ddd9f1a227855b62f6",
+      "Personalizar arranque, teclado y paneles de MAJIX OS"
+    ],
+    [
+      "213690d4114ebfc0efca7d603e959d5ef00d04c2",
+      "Evitar conflicto del paquete de escritorio con desktop-base"
+    ],
+    [
+      "d9d49e29aaf93da6f65ff81555f4fe1cf781c742",
+      "Integrar la base portátil de MAJIX OS y actualizar el README"
+    ],
+    [
+      "93fd60d1f298e627466f2b9f39b32b4a3e40eeaf",
+      "Documentar MAJIX OS Developer Portable con el emblema neón"
+    ],
+    [
+      "3a3723777775e28e9b29a58f0937ec3d08b242c8",
+      "Registrar la prueba de persistencia a través de dos arranques"
+    ],
+    [
+      "bf56158786a6428650cb16fefd1d88d1dfaba8f4",
+      "Detectar la capa persistente cuando Debian Live monta dos capas raíz"
+    ],
+    [
+      "c3e1aac08cc5378f38e01b5ebbf7c4325bbf4061",
+      "Actualizar la visión de la estación tecnológica portátil"
+    ],
+    [
+      "0ab80144d7b8e73c43f3ec2e882cf860182c81c0",
+      "Activar la persistencia portátil sin contraseña y separar los destinos de Studio"
+    ],
+    [
+      "a0d827f8fa445923e76181418b72dfe8c4313f6e",
+      "Verificar el emblema dentro del initramfs y ampliar la detección visual"
+    ],
+    [
+      "1d3b2122ea92f889f6b8bc59ca043d0dc2ee3abf",
+      "Identificar el destino por UUID aunque cambie su estado de montaje"
+    ],
+    [
+      "ad80f6239257383747fe531ace5c852e77c2b42a",
+      "Crear MAJIX Studio y la identidad de la edición Developer"
+    ],
+    [
+      "16acf2cb43d3a52ec04e01d0632d19445fabe4ae",
+      "Diagnosticar la persistencia Live y definir los criterios de estabilidad"
+    ],
+    [
+      "e3821bff82e1a715e0dac737df26ec77f69c426a",
+      "Definir los modos de almacenamiento del instalador Johnny"
+    ],
+    [
+      "62ea200197386be7277e2cea9d3111c87450c02d",
+      "Verificar los parámetros del arranque predeterminado en Syslinux"
+    ],
+    [
+      "c5a1d2922fb93013de5fa9996bdaef8d70801a33",
+      "Activar persistencia por defecto y documentar los perfiles de almacenamiento"
+    ],
+    [
+      "0f784dc0d1f44b8b6aadc9bf9faaf2cd35cb53ae",
+      "Simplificar el README y publicar la licencia libre GPLv3"
+    ],
+    [
+      "69653bbddbbc314bbf53180e7e393668e1666faa",
+      "Añadir persistencia cifrada USB al arranque de MAJIX OS"
+    ],
+    [
+      "d6072739bbdf5d1d8dfea0938ec4ba2772cb0ee4",
+      "Conservar el logotipo de MAJIX en el initramfs"
+    ],
+    [
+      "1f93a08aa8a20802ecea052e48f004c953602df9",
+      "Añadir logotipo animado de MAJIX OS al arranque Live"
+    ],
+    [
+      "621e19d9ab3591b91aa7f5589c1b0c9aa4da323d",
+      "Permitir que el runner escriba los informes de validación"
+    ],
+    [
+      "b424905c46db7a4fa5796fef262a606f8d99dfdd",
+      "Arrancar Plasma en Wayland y probar el sistema Live con QEMU"
+    ],
+    [
+      "3c375387163b3695305d1ef69c4920c44a23e076",
+      "Documentar la imagen Live 0.1 Alpha y su compilación"
+    ],
+    [
+      "5fddbfd0fdad9fb5555fe533c01f5bc705fd2790",
+      "Usar las opciones de live-build de Debian 13"
+    ],
+    [
+      "2cb78b316e483b752f76491ef161d548dba847f9",
+      "Compilar y verificar la imagen Live en GitHub Actions"
+    ],
+    [
+      "d307dea66c9af07c617e40df77b793f485c96fe6",
+      "Implementar la creación de MAJIX OS Live AMD64"
+    ],
+    [
+      "36715550660e5d7628e8f3e34e9e78bb7833146d",
+      "Publicar la especificación inicial de MAJIX OS"
+    ]
+  ]
+}
