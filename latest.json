@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "commit": "17033c9e4832ec295a5de2d03a69ba351ecd7c77",
-  "run_id": 46434709156,
-  "run_number": 25,
-  "artifact_id": 15386549648,
-  "digest": "sha256:835abb0c5148deec76610146e419ab38d703b9a18cd6734849d76e4f472b58bc",
-  "expires_at": "2027-02-28T14:03:13Z",
+  "commit": "c339b8f491e1a93acc3375fed493b623f5037593",
+  "run_id": 46437557272,
+  "run_number": 26,
+  "artifact_id": 15388977802,
+  "digest": "sha256:5b600bed2db1e2b050e4e5eca58d061f69ab4e7ce6e9193066e4e70d9546658a",
+  "expires_at": "2027-02-28T14:18:49Z",
   "history": [
+    [
+      "c339b8f491e1a93acc3375fed493b623f5037593",
+      "Validar el arranque UEFI de ranuras con persistencia separada"
+    ],
     [
       "17033c9e4832ec295a5de2d03a69ba351ecd7c77",
       "Preparar imágenes de actualización verificadas en ranuras USB de recuperación"
