@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "commit": "9942732a4ef2aaa77a029dc59408bfe201f833c6",
-  "run_id": 46333539195,
-  "run_number": 24,
-  "artifact_id": 15339612679,
-  "digest": "sha256:dd9148298a18bfda1af633ec291ceb9e1aedf3c73bcc758808cb68d33b01d5ee",
-  "expires_at": "2027-02-28T01:13:05Z",
+  "commit": "17033c9e4832ec295a5de2d03a69ba351ecd7c77",
+  "run_id": 46434709156,
+  "run_number": 25,
+  "artifact_id": 15386549648,
+  "digest": "sha256:835abb0c5148deec76610146e419ab38d703b9a18cd6734849d76e4f472b58bc",
+  "expires_at": "2027-02-28T14:03:13Z",
   "history": [
+    [
+      "17033c9e4832ec295a5de2d03a69ba351ecd7c77",
+      "Preparar imágenes de actualización verificadas en ranuras USB de recuperación"
+    ],
     [
       "9942732a4ef2aaa77a029dc59408bfe201f833c6",
       "Publicar actualizaciones verificadas de MAJIX y consultarlas en el escritorio"
