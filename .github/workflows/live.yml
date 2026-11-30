@@ -21,10 +21,14 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
       - name: Check Studio syntax
         run: python3 -m py_compile developer/majix-studio developer/majix-control
+      - name: Test update index
+        run: python3 tests/check-build-index.py
       - name: Test storage mode detection
         run: sh tests/check-storage.sh
       - name: Verify APT signatures and payloads
@@ -115,6 +119,7 @@ jobs:
         id: boot_logo
         run: python3 tests/check-boot-logo.py "$RUNNER_TEMP/majix/majix-os-0.1-alpha-amd64.iso" "$RUNNER_TEMP/majix/boot-logo.ppm"
       - uses: actions/upload-artifact@v4
+        id: artifact
         if: ${{ !cancelled() }}
         with:
           name: majix-os-0.1-alpha-amd64
@@ -127,3 +132,24 @@ jobs:
             ${{ runner.temp }}/majix/last-boot-frame.ppm
           compression-level: 0
           if-no-files-found: error
+
+
+  publish-index:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: majix-live-update-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish validated image index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: bash packaging/publish-build-index.sh "$ARTIFACT_ID"

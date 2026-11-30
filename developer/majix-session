@@ -6,7 +6,9 @@ if ! storage=$(majix-storage --require-full); then
 Guarda el trabajo importante en una unidad escribible. Para diagnosticar el arranque, abre Konsole y ejecuta majix-storage y lsblk -f." || true
 fi
 
-(sleep 75; majix-build-check --notify) </dev/null >/dev/null 2>&1 &
+if ! systemctl --user start majix-build-check.timer >/dev/null 2>&1; then
+    (sleep 75; majix-build-check --notify) </dev/null >/dev/null 2>&1 &
+fi
 
 state=${XDG_CONFIG_HOME:-"$HOME/.config"}/majix
 mkdir -p "$state"

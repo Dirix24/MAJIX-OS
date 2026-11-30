@@ -1,10 +1,12 @@
 #!/usr/bin/python3
 """Read-only system information for the MAJIX desktop."""
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
-from PyQt6.QtCore import QProcess, Qt, QTimer
+from PyQt6.QtCore import QProcess, Qt, QTimer, QUrl
+from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFormLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
@@ -174,9 +176,19 @@ class ControlCenter(QWidget):
         dialog = QMessageBox(self)
         dialog.setWindowTitle("Actualizaciones de MAJIX")
         dialog.setTextFormat(Qt.TextFormat.PlainText)
-        dialog.setText(bytes(self.check.readAllStandardOutput()).decode().strip()
-                       or "No se pudo consultar GitHub.")
-        dialog.exec()
+        message = bytes(self.check.readAllStandardOutput()).decode(errors="replace").strip()
+        lines = message.splitlines()
+        link = lines[-1] if lines else ""
+        if re.fullmatch(r"https://github.com/Dirix24/MAJIX-OS/actions/runs/[0-9]+", link):
+            dialog.setText("\n".join(lines[:-1]))
+            open_build = dialog.addButton("Abrir descarga en GitHub", QMessageBox.ButtonRole.ActionRole)
+            dialog.addButton(QMessageBox.StandardButton.Close)
+            dialog.exec()
+            if dialog.clickedButton() is open_build:
+                QDesktopServices.openUrl(QUrl(link))
+        else:
+            dialog.setText(message or "No se pudo consultar GitHub.")
+            dialog.exec()
 
     def refresh(self):
         for name, value in snapshot().items():

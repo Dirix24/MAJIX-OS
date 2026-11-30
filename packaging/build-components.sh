@@ -3,7 +3,7 @@ set -eu
 
 source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 output=$(realpath -m -- "${1:?Indica el directorio de salida}")
-version=${2:-0.1.0~alpha4}
+version=${2:-0.1.0~alpha5}
 dpkg --validate-version "$version"
 build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT
@@ -30,6 +30,9 @@ for program in majix-studio majix-session majix-control; do
 done
 for program in majix-studio majix-control; do
     install -D -m 0644 "$dev/$program.desktop" "$build/usr/share/applications/$program.desktop"
+done
+for unit in service timer; do
+    install -D -m 0644 "$dev/majix-build-check.$unit" "$build/usr/lib/systemd/user/majix-build-check.$unit"
 done
 install -D -m 0644 "$dev/majix-session.desktop" "$build/etc/xdg/autostart/majix-session.desktop"
 install -D -m 0644 "$dev/wallpaper.jpg" "$build/usr/share/majix/wallpaper.jpg"

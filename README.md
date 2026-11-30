@@ -2,7 +2,7 @@
 
 <img src="developer/wallpaper.jpg" alt="Emblema hexagonal de MAJIX OS con una M neón cian y violeta" width="420">
 
-**MAJIX OS 0.1 Alpha 4** · **Portable Technology OS**
+**MAJIX OS 0.1 Alpha 5** · **Portable Technology OS**
 
 **Programa. Diseña. Investiga. Construye.**
 
@@ -34,7 +34,9 @@ El teclado inicial es español de España (PC105, variante Windows). El escritor
 - **Tec Universal** guarda un modo de trabajo común. Selecciona Electrónica, Robótica, Sistemas embebidos u otra disciplina desde ese mismo modo e instala sus herramientas cuando te hagan falta. Los paquetes se guardan en `MAJIX_DATA`.
 - **Full Technology** solicita instalar el catálogo completo y queda activo al finalizar. Revisa el espacio que indica APT. Un USB de 8 GB puede no tener espacio para el catálogo entero.
 - **Electrónica** ofrece diseño y simulación de circuitos y acceso serie. **Sistemas embebidos** programa y depura microcontroladores desde el PC. Las descripciones de los demás modos aparecen al elegirlos en el Centro de control.
-- **Buscar una compilación de MAJIX** consulta GitHub y resume los commits de la última imagen posterior que haya pasado CI y esté disponible. Una notificación avisa después de iniciar sesión si hay una nueva. Para probarlo desde Alpha 3, abre el Centro de control con Internet y pulsa **Buscar una compilación de MAJIX** cuando termine CI. El aviso muestra el resumen de commits y el enlace a la ISO. La imagen arrancable del USB se reemplaza manualmente.
+- **Buscar una compilación de MAJIX** muestra una actualización cuando la ISO posterior de `main` supera todas las pruebas y está disponible. El Centro de control muestra los cambios y ofrece **Abrir descarga en GitHub**.
+- Alpha 5 consulta el [índice de imágenes verificadas](https://github.com/Dirix24/MAJIX-OS/tree/majix-updates) al iniciar sesión y cada dos horas. Alpha 3 y Alpha 4 consultan la API de GitHub y también pueden detectar la compilación posterior. En cualquiera de ellas puedes realizar una consulta manual desde el Centro de control.
+- El aviso corresponde a la imagen arrancable. Para usarla se actualiza el medio de arranque. El aviso no modifica `MAJIX_DATA` ni escribe en el USB.
 
 La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramientas permiten trabajar con placas Arduino, ESP y ARM desde ese equipo. Raspberry Pi y otras placas que usen ARM requieren una imagen distinta para arrancar MAJIX.
 

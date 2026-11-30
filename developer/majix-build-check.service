@@ -1,0 +1,8 @@
+[Unit]
+Description=Buscar nuevas imágenes verificadas de MAJIX OS
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/majix-build-check --notify
+TimeoutStartSec=60
