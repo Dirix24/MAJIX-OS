@@ -122,7 +122,7 @@ SDDM
 # Install alongside Debian's release metadata to keep package detection intact.
 cat > config/includes.chroot/usr/lib/majix-release <<'RELEASE'
 NAME="MAJIX OS"
-PRETTY_NAME="MAJIX OS 0.1 Alpha 3"
+PRETTY_NAME="MAJIX OS 0.1 Alpha 4"
 ID=majix
 ID_LIKE=debian
 VERSION_ID="0.1"
@@ -135,7 +135,7 @@ LOGO=majix-os
 DEBIAN_CODENAME=trixie
 RELEASE
 
-install -m 0644 "$source_dir/branding/plymouth/"{majix.plymouth,watermark.png} \
+install -m 0644 "$source_dir/branding/plymouth/majix.plymouth" \
     config/includes.chroot/usr/share/plymouth/themes/majix/
 
 python3 "$source_dir/branding/plymouth/animate-majix.py" config/includes.chroot/usr/share/plymouth/themes/majix
@@ -186,7 +186,7 @@ printf '%s\n' 'LIVE_MEDIUM_EJECT_VERBOSE=false' > "$live/etc/live/tools.conf"
 live=config/includes.chroot
 install -D -m 0644 "$source_dir/developer/kcm-about-distrorc" "$live/etc/xdg/kcm-about-distrorc"
 mkdir -p "$live/usr/share/majix/build"
-"$source_dir/packaging/build-components.sh" "$live/usr/share/majix/build" "${MAJIX_COMPONENT_VERSION:-0.1.0~alpha3}"
+"$source_dir/packaging/build-components.sh" "$live/usr/share/majix/build" "${MAJIX_COMPONENT_VERSION:-0.1.0~alpha4}"
 cat > config/hooks/live/8990-majix-components.hook.chroot <<'COMPONENTS'
 #!/bin/sh
 set -eu

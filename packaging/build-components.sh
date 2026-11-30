@@ -3,7 +3,7 @@ set -eu
 
 source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 output=$(realpath -m -- "${1:?Indica el directorio de salida}")
-version=${2:-0.1.0~alpha3}
+version=${2:-0.1.0~alpha4}
 dpkg --validate-version "$version"
 build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT

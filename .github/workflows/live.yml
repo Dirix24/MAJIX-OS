@@ -48,7 +48,7 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xorriso qemu-system-x86 initramfs-tools-core e2fsprogs
+          sudo apt-get install -y --no-install-recommends xorriso qemu-system-x86 initramfs-tools-core e2fsprogs python3-pil
           xorriso -indev majix-os-0.1-alpha-amd64.iso -report_el_torito plain > boot-report.txt
           cat boot-report.txt
           grep -E 'El Torito boot img .*BIOS' boot-report.txt
@@ -82,7 +82,11 @@ jobs:
           unmkinitramfs "${initrds[0]}" extracted-initramfs
           mapfile -t emblems < <(find extracted-initramfs -path '*/themes/majix/watermark.png')
           test "${#emblems[@]}" -eq 1
-          cmp "${emblems[0]}" "$GITHUB_WORKSPACE/branding/plymouth/watermark.png"
+          /usr/bin/python3 -c 'from PIL import Image; import sys; assert Image.open(sys.argv[1]).convert("RGBA").getchannel("A").getbbox() is None' "${emblems[0]}"
+          theme_dir=$(dirname "${emblems[0]}")
+          test -s "$theme_dir/throbber-0001.png"
+          test -s "$theme_dir/throbber-0064.png"
+          if cmp -s "$theme_dir/throbber-0001.png" "$theme_dir/throbber-0064.png"; then exit 1; fi
           touch boot.log
 
           qemu-system-x86_64 -machine accel=kvm:tcg -m 3072 -smp 2 -nic none \
@@ -109,7 +113,6 @@ jobs:
             majix-os-0.1-alpha-amd64.iso boot/vmlinuz-* boot/initrd.img-*
       - name: Check the MAJIX logo during boot in QEMU
         id: boot_logo
-        continue-on-error: true
         run: python3 tests/check-boot-logo.py "$RUNNER_TEMP/majix/majix-os-0.1-alpha-amd64.iso" "$RUNNER_TEMP/majix/boot-logo.ppm"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
