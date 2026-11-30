@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "commit": "c339b8f491e1a93acc3375fed493b623f5037593",
-  "run_id": 46437557272,
-  "run_number": 26,
-  "artifact_id": 15388977802,
-  "digest": "sha256:5b600bed2db1e2b050e4e5eca58d061f69ab4e7ce6e9193066e4e70d9546658a",
-  "expires_at": "2027-02-28T14:18:49Z",
+  "commit": "817e0deb94ee3dbb6b235f12d0e20b91edb4452e",
+  "run_id": 46474484074,
+  "run_number": 27,
+  "artifact_id": 15404784492,
+  "digest": "sha256:12ea70ddbadcf48ca9dc69e96a6577ad243f97062518a916b6ec77183568edcf",
+  "expires_at": "2027-02-28T17:32:39Z",
   "history": [
+    [
+      "817e0deb94ee3dbb6b235f12d0e20b91edb4452e",
+      "Simplificar el arranque de MAJIX y reforzar los controles de energía"
+    ],
     [
       "c339b8f491e1a93acc3375fed493b623f5037593",
       "Validar el arranque UEFI de ranuras con persistencia separada"
