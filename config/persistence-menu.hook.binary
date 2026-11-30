@@ -31,7 +31,7 @@ label majix-usb-fast
     append ${fast_options}
 SYSLINUX
 
-cat >> boot/grub/grub.cfg <<GRUB
+cat > boot/grub/majix-recovery.cfg <<GRUB
 
 menuentry "MAJIX OS - Sesion temporal (sin guardar)" {
     linux /live/vmlinuz ${temporary_options} nopersistence findiso=\${iso_path}
@@ -47,7 +47,7 @@ menuentry "MAJIX OS - USB rapido (experimental)" {
 }
 GRUB
 
-# Both BIOS and UEFI use the MAJIX menu names and keep the troubleshooting entries.
+# Give the normal and recovery entries MAJIX names.
 sed -i 's/\^Live system (amd64)/^Iniciar MAJIX OS/; s/Live system (amd64 fail-safe mode)/MAJIX OS - Diagnostico avanzado/' isolinux/live.cfg
 sed -i 's/^menu title .*/menu title MAJIX OS/' isolinux/menu.cfg
 sed -i '/^menu background /d' isolinux/stdmenu.cfg
@@ -78,35 +78,32 @@ desktop-color: "#0B151F"
 }
 THEME
 
-cat >> boot/grub/grub.cfg <<'TIMEOUT'
-set timeout_style=menu
-set timeout=4
-TIMEOUT
+
 
 # A separate USB filesystem carries verified ISO slots. Debian Live can then
 # safely keep the original MAJIX_DATA filesystem writable.
-cat >> boot/grub/grub.cfg <<GRUB_SLOTS
-submenu "Actualizaciones USB (UEFI)" {
-    function majix_trial {
-        insmod part_gpt
-        insmod part_msdos
-        insmod ext2
-        insmod loopback
-        insmod iso9660
-        if search --no-floppy --label --set=majix_updates MAJIX_UPDATES; then
-            if [ -f (\${majix_updates})/majix-updates/slot-\$1.iso ]; then
-                loopback majix_iso (\${majix_updates})/majix-updates/slot-\$1.iso
-                linux (majix_iso)/live/vmlinuz ${LB_BOOTAPPEND_LIVE} findiso=/majix-updates/slot-\$1.iso
-                initrd (majix_iso)/live/initrd.img
-            else
-                echo "La ranura seleccionada esta vacia."
-                sleep 3
-            fi
+cat > boot/grub/majix-slots.cfg <<GRUB_SLOTS
+function majix_trial {
+    insmod part_gpt
+    insmod part_msdos
+    insmod ext2
+    insmod loopback
+    insmod iso9660
+    if [ -n "\${majix_slots_candidate}" ]; then
+        if [ -f "(\${majix_slots_candidate})/majix-updates/slot-\$1.iso" ]; then
+            loopback majix_iso "(\${majix_slots_candidate})/majix-updates/slot-\$1.iso"
+            linux (majix_iso)/live/vmlinuz ${LB_BOOTAPPEND_LIVE} findiso=/majix-updates/slot-\$1.iso
+            initrd (majix_iso)/live/initrd.img
         else
-            echo "Conecta el USB con la particion MAJIX_UPDATES."
+            echo "La ranura seleccionada esta vacia."
             sleep 3
         fi
-    }
+    else
+        echo "Conecta el USB con la particion MAJIX_UPDATES."
+        sleep 3
+    fi
+}
+submenu "Actualizaciones USB (UEFI)" {
     menuentry "MAJIX OS - Probar actualizacion A" {
         majix_trial A
     }
@@ -115,3 +112,39 @@ submenu "Actualizaciones USB (UEFI)" {
     }
 }
 GRUB_SLOTS
+
+# Present the default entry alone. Recovery remains accessible from the console,
+# and USB trial entries appear only when this boot disk contains a staged ISO.
+awk '
+    /^source \/boot\/grub\/config.cfg/ { print }
+    /^menuentry "Iniciar MAJIX OS"/ { entry = 1 }
+    entry { print; if ($0 == "}") exit }
+' boot/grub/grub.cfg > boot/grub/majix-main.cfg
+grep -q '^menuentry "Iniciar MAJIX OS"' boot/grub/majix-main.cfg
+mv boot/grub/majix-main.cfg boot/grub/grub.cfg
+cat >> boot/grub/grub.cfg <<'GRUB_MAIN'
+set timeout_style=menu
+set timeout=4
+insmod regexp
+insmod ext2
+if regexp --set=1:majix_boot_disk --set=2:majix_table '^([^,]+),(msdos|gpt)[0-9]+$' "${root}"; then
+    set majix_slots_candidate="${majix_boot_disk},${majix_table}4"
+    if [ -f "(${majix_slots_candidate})/majix-updates/slot-A.iso" -o -f "(${majix_slots_candidate})/majix-updates/slot-B.iso" ]; then
+        source /boot/grub/majix-slots.cfg
+    fi
+fi
+GRUB_MAIN
+
+# Keep rescue entries in a separate BIOS configuration and a clean main menu.
+mv isolinux/live.cfg isolinux/majix-recovery.cfg
+awk '
+    /^label live-amd64$/ { entry = 1 }
+    entry && /^label / && $0 != "label live-amd64" { exit }
+    entry { print }
+' isolinux/majix-recovery.cfg > isolinux/live.cfg
+grep -q 'Iniciar MAJIX OS' isolinux/live.cfg
+cat > isolinux/menu.cfg <<'BIOS_MENU'
+menu title MAJIX OS
+include stdmenu.cfg
+include live.cfg
+BIOS_MENU

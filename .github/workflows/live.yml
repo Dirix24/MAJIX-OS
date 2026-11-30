@@ -61,15 +61,26 @@ jobs:
           grep -E 'El Torito boot img .*UEFI' boot-report.txt
           xorriso -osirrox on -indev majix-os-0.1-alpha-amd64.iso \
             -extract /isolinux/live.cfg syslinux-live.cfg \
-            -extract /boot/grub/grub.cfg grub-live.cfg
+            -extract /boot/grub/grub.cfg grub-live.cfg \
+            -extract /boot/grub/majix-recovery.cfg grub-recovery.cfg \
+            -extract /isolinux/majix-recovery.cfg syslinux-recovery.cfg \
+            -extract /boot/grub/majix-slots.cfg grub-slots.cfg
+          test "$(grep -c '^menuentry ' grub-live.cfg)" -eq 1
+          test "$(grep -c '^label ' syslinux-live.cfg)" -eq 1
+          grep -F 'Iniciar MAJIX OS' grub-live.cfg
+          grep -F 'Iniciar MAJIX OS' syslinux-live.cfg
+          grep -F 'source /boot/grub/majix-slots.cfg' grub-live.cfg
+          grep -F 'Actualizaciones USB (UEFI)' grub-slots.cfg
           for menu in syslinux-live.cfg grub-live.cfg; do
-            grep -F 'Sesion temporal (sin guardar)' "$menu"
             grep -m 1 -E '^[[:space:]]+(append|linux)[[:space:]].*boot=live' "$menu" \
               | grep -F 'persistence-media=removable-usb persistence-storage=filesystem persistence-encryption=none persistence-label=MAJIX_DATA'
-            grep -F 'nomodeset plymouth.enable=0' "$menu" | grep -F 'persistence-label=MAJIX_DATA'
-            grep -F 'USB rapido (experimental)' "$menu"
             grep -m 1 -E '^[[:space:]]+(append|linux)[[:space:]].*boot=live' "$menu" \
               | grep -F 'noeject zswap.enabled=0' | grep -vF quickusbmodules
+          done
+          for menu in syslinux-recovery.cfg grub-recovery.cfg; do
+            grep -F 'Sesion temporal (sin guardar)' "$menu"
+            grep -F 'nomodeset plymouth.enable=0' "$menu" | grep -F 'persistence-label=MAJIX_DATA'
+            grep -F 'USB rapido (experimental)' "$menu"
             grep -F 'nopersistence' "$menu" | grep -vF 'persistence-encryption='
           done
       - name: Boot the live system in QEMU

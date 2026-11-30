@@ -2,7 +2,7 @@
 
 <img src="developer/wallpaper.jpg" alt="Emblema hexagonal de MAJIX OS con una M neón cian y violeta" width="420">
 
-**MAJIX OS 0.1 Alpha 5** · **Portable Technology OS**
+**MAJIX OS 0.1 Alpha 6** · **Portable Technology OS**
 
 **Programa. Diseña. Investiga. Construye.**
 
@@ -35,7 +35,7 @@ El teclado inicial es español de España (PC105, variante Windows). El escritor
 - **Full Technology** solicita instalar el catálogo completo y queda activo al finalizar. Revisa el espacio que indica APT. Un USB de 8 GB puede no tener espacio para el catálogo entero.
 - **Electrónica** ofrece diseño y simulación de circuitos y acceso serie. **Sistemas embebidos** programa y depura microcontroladores desde el PC. Las descripciones de los demás modos aparecen al elegirlos en el Centro de control.
 - **Buscar una compilación de MAJIX** muestra una actualización cuando la ISO posterior de `main` supera todas las pruebas y está disponible. El Centro de control muestra los cambios y ofrece **Abrir descarga en GitHub**.
-- Alpha 5 consulta el [índice de imágenes verificadas](https://github.com/Dirix24/MAJIX-OS/tree/majix-updates) al iniciar sesión y cada dos horas. Alpha 3 y Alpha 4 consultan la API de GitHub y también pueden detectar la compilación posterior. En cualquiera de ellas puedes realizar una consulta manual desde el Centro de control.
+- Desde Alpha 5, MAJIX consulta el [índice de imágenes verificadas](https://github.com/Dirix24/MAJIX-OS/tree/majix-updates) al iniciar sesión y cada dos horas. Alpha 3 y Alpha 4 consultan la API de GitHub y también pueden detectar la compilación posterior. En cualquiera de ellas puedes realizar una consulta manual desde el Centro de control.
 - El aviso corresponde a la imagen arrancable. En medios UEFI preparados para ello, **Preparar actualización en una ranura USB** guarda una ISO verificada para el próximo arranque. Consulta [los requisitos y el procedimiento de recuperación](docs/actualizacion-usb.md).
 
 La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramientas permiten trabajar con placas Arduino, ESP y ARM desde ese equipo. Raspberry Pi y otras placas que usen ARM requieren una imagen distinta para arrancar MAJIX.
@@ -43,7 +43,8 @@ La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramienta
 ### Arranque, teclado y diagnóstico
 
 - Plymouth muestra un círculo que se divide en tres puntos. Los trazos revelan una sola M dentro del hexágono mientras avanza el arranque. La bienvenida de KDE queda deshabilitada.
-- El modo normal usa el sondeo completo del USB y evita la pausa de expulsión al apagar. **MAJIX OS - USB rápido (experimental)** omite la espera de sondeo. Si el almacenamiento tarda en responder, usa el modo normal para que se detecte la persistencia.
+- El menú muestra **Iniciar MAJIX OS**. En un USB Alpha 6 con una imagen preparada aparece también **Actualizaciones USB (UEFI)**. El arranque normal usa el sondeo completo del USB y omite la pausa de expulsión al apagar.
+- El Centro de control incluye **Apagar** y **Reiniciar** con confirmación. Si el sistema rechaza la operación, muestra el error de logind.
 - Escribe `fastfetch` en Konsole para ver el emblema hexagonal en cian y azul junto a los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
 - Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio y ZRAM sin hacer pruebas de escritura sobre el USB.
 - Tec Universal incluye **Seguridad defensiva** bajo demanda. Ofrece auditoría local, verificación de paquetes, análisis de archivos y utilidades AppArmor.

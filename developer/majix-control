@@ -8,7 +8,7 @@ from pathlib import Path
 from PyQt6.QtCore import QProcess, Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFormLayout, QInputDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QApplication, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
 
@@ -115,10 +115,48 @@ class ControlCenter(QWidget):
         stage = QPushButton("Preparar actualización en una ranura USB")
         stage.clicked.connect(self.stage_update)
         layout.addWidget(stage)
+        power_layout = QHBoxLayout()
+        self.power_buttons = []
+        self.power = QProcess(self)
+        self.power.finished.connect(self.power_finished)
+        self.power.errorOccurred.connect(self.power_error)
+        for label, method in (("Apagar", "PowerOff"), ("Reiniciar", "Reboot")):
+            button = QPushButton(label)
+            button.clicked.connect(lambda _checked, title=label, action=method:
+                                   self.request_power(title, action))
+            self.power_buttons.append(button)
+            power_layout.addWidget(button)
+        layout.addLayout(power_layout)
         layout.addStretch()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh)
         self.timer.start(30000)
+
+    def request_power(self, title, method):
+        answer = QMessageBox.question(self, title, f"¿Quieres {title.lower()} el equipo? "
+                                      "Guarda primero el trabajo abierto.",
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                                      QMessageBox.StandardButton.Cancel)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        for button in self.power_buttons:
+            button.setEnabled(False)
+        self.power.start("busctl", ["--system", "--timeout=45s", "call",
+                                    "org.freedesktop.login1", "/org/freedesktop/login1",
+                                    "org.freedesktop.login1.Manager", method, "b", "true"])
+
+    def power_finished(self, code, _status):
+        for button in self.power_buttons:
+            button.setEnabled(True)
+        if code:
+            details = bytes(self.power.readAllStandardError()).decode(errors="replace").strip()
+            QMessageBox.warning(self, "Energía", details or "El sistema rechazó la operación.")
+
+    def power_error(self, error):
+        if error == QProcess.ProcessError.FailedToStart:
+            for button in self.power_buttons:
+                button.setEnabled(True)
+            QMessageBox.warning(self, "Energía", "No se pudo abrir la conexión con logind.")
 
     def describe_profile(self):
         identifier = self.profile.currentData()
