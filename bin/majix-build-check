@@ -23,8 +23,15 @@ def github(path):
         return json.load(response)
 
 
-def release_message(titles, run_id, has_more=False):
+def release_message(titles, run_id, has_more=False, index=None):
     lines = ["Actualización disponible para el USB"]
+    if index and re.fullmatch(r"0\.1\.0~alpha\.[1-9][0-9]*", index.get("version", "")):
+        lines.append(f"Versión disponible · {index['version']}")
+        published = datetime.fromisoformat(index["published_at"])
+        lines.append(f"Publicada · {published:%Y-%m-%d}")
+        size = index["download_size"]
+        if isinstance(size, int) and size > 0:
+            lines.append(f"Descarga · {size / 1024**3:.2f} GiB")
     lines.extend(f"• {title[:140]}" for title in titles)
     if has_more:
         lines.append("Consulta la ejecución para ver el resto de los cambios.")
@@ -44,14 +51,16 @@ def indexed_update(installed):
         if (index["schema"] != 1 or not SHA.fullmatch(candidate) or not isinstance(run_id, int)
                 or run_id <= 0 or expires <= datetime.now(timezone.utc)
                 or not re.fullmatch(r"sha256:[a-f0-9]{64}", index["digest"])
-                or history[0][0] != candidate):
+                or history[0][0] != candidate
+                or index.get("channel", "alpha") != "alpha"
+                or index.get("architecture", "amd64") != "amd64"):
             return None
         if installed == candidate:
             return None, "Ya tienes la última imagen verificada de MAJIX OS."
         titles = []
         for commit, title in history:
             if commit == installed:
-                return candidate, release_message(titles[:12], run_id, len(titles) > 12)
+                return candidate, release_message(titles[:12], run_id, len(titles) > 12, index)
             titles.append(title)
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         return None

@@ -238,7 +238,11 @@ class ControlCenter(QWidget):
         lines = message.splitlines()
         link = lines[-1] if lines else ""
         if re.fullmatch(r"https://github.com/Dirix24/MAJIX-OS/actions/runs/[0-9]+", link):
-            dialog.setText("\n".join(lines[:-1]))
+            installed = read("/usr/lib/majix-build-version")
+            details = lines[:-1]
+            if installed:
+                details.insert(1, f"Versión instalada · {installed}")
+            dialog.setText("\n".join(details))
             open_build = dialog.addButton("Abrir descarga en GitHub", QMessageBox.ButtonRole.ActionRole)
             dialog.addButton(QMessageBox.StandardButton.Close)
             dialog.exec()

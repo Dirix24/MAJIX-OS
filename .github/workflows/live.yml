@@ -3,15 +3,6 @@ name: MAJIX OS Live AMD64
 on:
   push:
     branches: [main]
-    paths:
-      - build-live.sh
-      - config/**
-      - bin/**
-      - developer/**
-      - packaging/**
-      - tests/**
-      - branding/**
-      - .github/workflows/live.yml
   workflow_dispatch:
 
 permissions:
@@ -42,6 +33,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/majix"
           docker run --rm --privileged --env "MAJIX_BUILD_SHA=$GITHUB_SHA" \
+            --env "MAJIX_BUILD_NUMBER=$GITHUB_RUN_NUMBER" \
             --mount "type=bind,source=$PWD,target=/src,readonly" \
             --mount "type=bind,source=$RUNNER_TEMP,target=/out" \
             debian:13-slim bash -ec '
@@ -156,7 +148,7 @@ jobs:
       actions: read
     concurrency:
       group: majix-live-update-index
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v4
         with:

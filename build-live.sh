@@ -21,6 +21,7 @@ lb config \
     --ignore-system-defaults \
     --distribution trixie \
     --architecture amd64 \
+    --linux-flavours amd64 \
     --binary-image iso-hybrid \
     --bootloaders 'syslinux grub-efi' \
     --uefi-secure-boot disable \
@@ -47,6 +48,10 @@ qdbus-qt6
 libnotify-bin
 ca-certificates
 systemd-zram-generator
+linux-headers-amd64
+power-profiles-daemon
+intel-microcode
+amd64-microcode
 python3-pyqt6
 python3-venv
 git
@@ -98,6 +103,10 @@ KDE
 
 live=config/includes.chroot
 printf '%s\n' "${MAJIX_BUILD_SHA:-$(git -C "$source_dir" rev-parse HEAD 2>/dev/null || true)}" > "$live/usr/lib/majix-build"
+if [[ -n ${MAJIX_BUILD_NUMBER:-} ]]; then
+    [[ $MAJIX_BUILD_NUMBER =~ ^[1-9][0-9]*$ ]]
+    printf '0.1.0~alpha.%s\n' "$MAJIX_BUILD_NUMBER" > "$live/usr/lib/majix-build-version"
+fi
 install -D -m 0644 "$source_dir/config/keyboard" "$live/etc/default/keyboard"
 install -D -m 0644 "$source_dir/config/keyboard-plasma" "$live/etc/skel/.config/kxkbrc"
 cat > "$live/etc/skel/.config/baloofilerc" <<'KDE'

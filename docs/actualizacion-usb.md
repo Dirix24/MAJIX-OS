@@ -19,3 +19,10 @@ La entrada de fábrica permanece como predeterminada. Selecciona la entrada orig
 La recuperación cambia la imagen de arranque. Ambas imágenes comparten la capa escribible de `MAJIX_DATA`, de modo que los cambios hechos por aplicaciones en esa capa también quedan presentes al volver a una imagen anterior. Para recuperar esos cambios necesitas una copia aparte.
 
 En QEMU con OVMF, GRUB arrancó una ISO de prueba desde la ranura A y la sesión escribió un archivo que se comprobó después en el ext4 separado de persistencia. La prueba usó discos virtuales.
+
+## Compilación y publicación
+
+En un entorno Debian 13 AMD64 con live-build, ejecuta `sudo bash build-live.sh /ruta/de/salida`.
+Los envíos a `main` compilan y prueban la ISO en GitHub Actions. La publicación conserva el índice de la compilación verificada más reciente en `majix-updates`. Cada imagen de CI tiene un commit y una versión `0.1.0~alpha.N`, donde N es el número de ejecución. Las versiones anteriores del actualizador siguen reconociendo el mismo índice.
+
+El kernel y sus cabeceras se seleccionan mediante los metapaquetes AMD64 de Debian 13. Las actualizaciones de kernel para el USB se prueban arrancando una ISO nueva con el kernel, módulos e initramfs correspondientes. El índice actual vincula las sumas SHA-256 publicadas por GitHub y las descargas aún provienen de GitHub Actions.

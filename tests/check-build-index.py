@@ -26,6 +26,15 @@ assert available(new)[0] is None
 candidate, summary = available(current)
 assert candidate == new and "Nueva ISO" in summary and summary.endswith("/runs/42")
 assert "Imagen instalada" not in summary
+index.update(version="0.1.0~alpha.42", published_at="2026-11-30T18:00:00Z",
+             download_size=2 * 1024**3, channel="alpha", architecture="amd64")
+candidate, summary = available(current)
+assert candidate == new and "0.1.0~alpha.42" in summary
+assert "2026-11-30" in summary and "2.00 GiB" in summary
+index["architecture"] = "arm64"
+module["github"] = lambda _path: {"workflow_runs": []}
+assert available(current)[0] is None
+index["architecture"] = "amd64"
 index["expires_at"] = "2020-01-01T00:00:00Z"
 module["github"] = lambda _path: {"workflow_runs": []}
 assert available(current)[0] is None
