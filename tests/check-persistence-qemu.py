@@ -21,6 +21,11 @@ BOOT = (
 
 WRITE = f"""
 majix-storage --require-full
+grep -E '^/dev/zram0[[:space:]]' /proc/swaps
+grep -F '[lz4]' /sys/block/zram0/comp_algorithm
+test "$(cat /proc/sys/vm/swappiness)" = 100
+test "$(cat /proc/sys/vm/page-cluster)" = 0
+systemctl is-active --quiet earlyoom
 test "$(id -u majix)" = 1000
 runuser -u majix -- mkdir -p /home/majix/.config
 echo 'portable-project' >/home/majix/portable-project

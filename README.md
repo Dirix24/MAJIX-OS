@@ -26,7 +26,7 @@ La numeración de cada imagen verificada figura en el índice oficial y se puede
 
 - Centro de control con versión, procesador, memoria, espacio libre, temperaturas y persistencia. Los perfiles tecnológicos abren Konsole para revisar y confirmar la instalación mediante APT.
 - Studio abre proyectos existentes y realiza las operaciones de guardado en segundo plano.
-- ZRAM dimensionada según la memoria y límites de uso del registro del sistema.
+- ZRAM con compresión LZ4 y tamaño según la memoria. Ante agotamiento grave de RAM y swap, EarlyOOM puede cerrar un proceso para recuperar la respuesta del sistema.
 - Paquete DEB de aplicaciones MAJIX, canales APT firmados y un comando de actualización de componentes. La [guía de desarrollo y recuperación](docs/portable-foundation.md) explica la configuración pendiente y las pruebas.
 
 ## Escritorio y modos tecnológicos
@@ -49,7 +49,7 @@ La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramienta
 - El menú muestra **Iniciar MAJIX OS**. En un USB Alpha 6 con una imagen preparada aparece también **Actualizaciones USB (UEFI)**. El arranque normal usa el sondeo completo del USB y omite la pausa de expulsión al apagar.
 - El Centro de control incluye **Apagar** y **Reiniciar** con confirmación. Muestra si logind aceptó o rechazó la solicitud. El estado del sistema se consulta en segundo plano. Por defecto, KDE no bloquea la sesión al suspender. El bloqueo manual y por inactividad siguen disponibles.
 - Escribe `fastfetch` en Konsole para ver el emblema hexagonal en cian y azul junto a los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
-- Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio y ZRAM sin hacer pruebas de escritura sobre el USB.
+- Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio, ZRAM y la presión de memoria, E/S y CPU sin hacer pruebas de escritura sobre el USB.
 - Tec Universal incluye **Seguridad defensiva** bajo demanda. Ofrece auditoría local, verificación de paquetes, análisis de archivos y utilidades AppArmor.
 
 Fuentes consultadas y decisiones de integración en [el manifiesto upstream](docs/upstream.json).

@@ -48,6 +48,7 @@ qdbus-qt6
 libnotify-bin
 ca-certificates
 systemd-zram-generator
+earlyoom
 linux-headers-amd64
 power-profiles-daemon
 intel-microcode
@@ -80,10 +81,19 @@ locales
 sudo
 PACKAGES
 
+mkdir -p config/includes.chroot/etc/sysctl.d
+cat > config/includes.chroot/etc/sysctl.d/90-majix-live-memory.conf <<'SYSCTL'
+# ZRAM is faster than rereading pages from a Live USB.
+vm.swappiness = 100
+# Avoid decompressing neighbouring swap pages on each random fault.
+vm.page-cluster = 0
+SYSCTL
+
 mkdir -p config/includes.chroot/etc/systemd/journald.conf.d
 cat > config/includes.chroot/etc/systemd/zram-generator.conf <<'ZRAM'
 [zram0]
 zram-size = min(ram / 2, 4096)
+compression-algorithm = lz4
 swap-priority = 100
 ZRAM
 cat > config/includes.chroot/etc/systemd/journald.conf.d/50-majix-limits.conf <<'JOURNAL'
