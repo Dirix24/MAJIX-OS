@@ -1,8 +1,10 @@
 #!/usr/bin/python3
 """Read-only system information for the MAJIX desktop."""
+import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer, QUrl
@@ -27,6 +29,10 @@ def command(*args):
     return result.stdout.strip()
 
 
+SYSTEM_FIELDS = ("Versión", "Procesador", "RAM disponible",
+                 "Espacio disponible para el sistema", "Persistencia", "Temperaturas")
+
+
 def snapshot():
     memory = dict(line.split(":", 1) for line in read("/proc/meminfo").splitlines())
     total = int(memory.get("MemTotal", "0 kB").split()[0]) / 1024**2
@@ -42,7 +48,7 @@ def snapshot():
                     for line in read("/usr/lib/majix-release").splitlines()
                     if line.startswith("PRETTY_NAME=")), "Sin datos")
     return {
-        "Versión": version,
+        "Versión": read("/usr/lib/majix-build-version") or version,
         "Procesador": cpu,
         "RAM disponible": f"{available:.1f} de {total:.1f} GiB",
         "Espacio disponible para el sistema": f"{shutil.disk_usage('/').free / 1024**3:.1f} GiB",
@@ -64,8 +70,8 @@ class ControlCenter(QWidget):
         form = QFormLayout()
         layout.addLayout(form)
         self.labels = {}
-        for name, value in snapshot().items():
-            label = QLabel(value)
+        for name in SYSTEM_FIELDS:
+            label = QLabel("Consultando…")
             label.setWordWrap(True)
             self.labels[name] = label
             form.addRow(name, label)
@@ -127,7 +133,14 @@ class ControlCenter(QWidget):
             self.power_buttons.append(button)
             power_layout.addWidget(button)
         layout.addLayout(power_layout)
+        self.power_status = QLabel()
+        self.power_status.setWordWrap(True)
+        layout.addWidget(self.power_status)
         layout.addStretch()
+        self.status_process = QProcess(self)
+        self.status_process.finished.connect(self.apply_snapshot)
+        self.status_process.errorOccurred.connect(self.status_error)
+        self.refresh()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh)
         self.timer.start(30000)
@@ -141,6 +154,7 @@ class ControlCenter(QWidget):
             return
         for button in self.power_buttons:
             button.setEnabled(False)
+        self.power_status.setText(f"Solicitando {title.lower()} al sistema…")
         self.power.start("busctl", ["--system", "--timeout=45s", "call",
                                     "org.freedesktop.login1", "/org/freedesktop/login1",
                                     "org.freedesktop.login1.Manager", method, "b", "true"])
@@ -149,13 +163,17 @@ class ControlCenter(QWidget):
         for button in self.power_buttons:
             button.setEnabled(True)
         if code:
+            self.power_status.setText("La solicitud de energía falló.")
             details = bytes(self.power.readAllStandardError()).decode(errors="replace").strip()
             QMessageBox.warning(self, "Energía", details or "El sistema rechazó la operación.")
+        else:
+            self.power_status.setText("Solicitud aceptada. Esperando al sistema.")
 
     def power_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
             for button in self.power_buttons:
                 button.setEnabled(True)
+            self.power_status.setText("No se pudo iniciar la solicitud de energía.")
             QMessageBox.warning(self, "Energía", "No se pudo abrir la conexión con logind.")
 
     def describe_profile(self):
@@ -253,9 +271,26 @@ class ControlCenter(QWidget):
             dialog.exec()
 
     def refresh(self):
-        for name, value in snapshot().items():
-            self.labels[name].setText(value)
-        self.show_active()
+        if self.status_process.state() == QProcess.ProcessState.NotRunning:
+            self.status_process.start(sys.executable, [str(Path(__file__).resolve()), "--snapshot"])
+
+    def status_error(self, _error=None):
+        self.labels["Persistencia"].setText("Estado sin confirmar")
+
+    def apply_snapshot(self, code, _status):
+        output = bytes(self.status_process.readAllStandardOutput())
+        if code:
+            self.status_error()
+            return
+        try:
+            values = json.loads(output)
+        except ValueError:
+            self.status_error()
+            return
+        for name, label in self.labels.items():
+            label.setText(values[name])
+        index = self.profile.findData(values["active"])
+        self.active.setText(self.profile.itemText(index) if index >= 0 else "Sin confirmar")
 
 
 def main():
@@ -273,4 +308,7 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if sys.argv[1:] == ["--snapshot"]:
+        print(json.dumps({**snapshot(), "active": command("majix-tools", "active")}))
+    else:
+        raise SystemExit(main())

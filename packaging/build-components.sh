@@ -36,6 +36,7 @@ for unit in service timer; do
     install -D -m 0644 "$dev/majix-build-check.$unit" "$build/usr/lib/systemd/user/majix-build-check.$unit"
 done
 install -D -m 0644 "$dev/ksmserverrc" "$build/etc/xdg/ksmserverrc"
+install -D -m 0644 "$dev/kscreenlockerrc" "$build/etc/xdg/kscreenlockerrc"
 install -D -m 0644 "$dev/majix-session.desktop" "$build/etc/xdg/autostart/majix-session.desktop"
 install -D -m 0644 "$dev/wallpaper.jpg" "$build/usr/share/majix/wallpaper.jpg"
 install -D -m 0644 "$dev/majix-layout.js" "$build/usr/share/majix/layout.js"

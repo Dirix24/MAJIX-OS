@@ -2,13 +2,15 @@
 
 <img src="developer/wallpaper.jpg" alt="Emblema hexagonal de MAJIX OS con una M neón cian y violeta" width="420">
 
-**MAJIX OS 0.1 Alpha 6** · **Portable Technology OS**
+**MAJIX OS 0.1 Alpha** · **Portable Technology OS**
 
 **Programa. Diseña. Investiga. Construye.**
 
 MAJIX OS es una estación de desarrollo portátil para equipos AMD64. Arranca desde una ISO o una memoria USB y reúne un escritorio en español, herramientas de programación y una aplicación para decidir dónde guardar cada proyecto.
 
 El proyecto toma de **Tails** la idea de llevar el sistema en un USB y de **Fedora Workstation** y **Pop!_OS** la atención al escritorio de trabajo. De **Kali Linux** toma la idea de reunir herramientas para un propósito concreto. Aquí el foco es la programación y el trabajo tecnológico. La base es **Debian 13**, con sus paquetes y el gestor APT.
+
+La numeración de cada imagen verificada figura en el índice oficial y se puede consultar desde el USB con `majix-update status`. Las [capturas reales y descargas](https://dirix24.github.io/MAJIX-OS/) están disponibles en la web del proyecto.
 
 ## Qué incluye
 
@@ -45,7 +47,7 @@ La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramienta
 
 - Plymouth muestra un círculo que se divide en tres puntos. Los trazos revelan una sola M dentro del hexágono mientras avanza el arranque. La bienvenida de KDE queda deshabilitada.
 - El menú muestra **Iniciar MAJIX OS**. En un USB Alpha 6 con una imagen preparada aparece también **Actualizaciones USB (UEFI)**. El arranque normal usa el sondeo completo del USB y omite la pausa de expulsión al apagar.
-- El Centro de control incluye **Apagar** y **Reiniciar** con confirmación. Si el sistema rechaza la operación, muestra el error de logind.
+- El Centro de control incluye **Apagar** y **Reiniciar** con confirmación. Muestra si logind aceptó o rechazó la solicitud. El estado del sistema se consulta en segundo plano. Por defecto, KDE no bloquea la sesión al suspender. El bloqueo manual y por inactividad siguen disponibles.
 - Escribe `fastfetch` en Konsole para ver el emblema hexagonal en cian y azul junto a los datos del sistema. El Centro de control ofrece un acceso a la configuración del teclado. La sesión inicial usa PC105 español de España, variante Windows.
 - Ejecuta `majix-diagnostico` para medir el arranque y consultar el medio y ZRAM sin hacer pruebas de escritura sobre el USB.
 - Tec Universal incluye **Seguridad defensiva** bajo demanda. Ofrece auditoría local, verificación de paquetes, análisis de archivos y utilidades AppArmor.
