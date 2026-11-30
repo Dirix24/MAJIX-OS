@@ -1,17 +1,21 @@
 {
   "schema": 1,
-  "commit": "0824e2ac7398cb850d58d6164445d8b6b1c7c85c",
-  "run_id": 46480662242,
-  "run_number": 28,
-  "version": "0.1.0~alpha.28",
+  "commit": "8ed5c648f22351a1eb8a96888ec7d7346655b6c3",
+  "run_id": 46490377768,
+  "run_number": 29,
+  "version": "0.1.0~alpha.29",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-11-30T18:24:28Z",
-  "download_size": 2684899716,
-  "artifact_id": 15407837520,
-  "digest": "sha256:9514e924d12a9871c10e46a89cf785912078e2a6cd3c65b1000de12c64b8adad",
-  "expires_at": "2027-02-28T18:06:34Z",
+  "published_at": "2026-11-30T19:15:52Z",
+  "download_size": 2684900416,
+  "artifact_id": 15413705379,
+  "digest": "sha256:669025f798370a80e6f3b0b865daca3c049ab7b702003d23732cefdfeb094293",
+  "expires_at": "2027-02-28T19:00:00Z",
   "history": [
+    [
+      "8ed5c648f22351a1eb8a96888ec7d7346655b6c3",
+      "Consolidar la comprobación y preparación de actualizaciones Alpha"
+    ],
     [
       "0824e2ac7398cb850d58d6164445d8b6b1c7c85c",
       "Generar una actualización Alpha con cada envío a main"
