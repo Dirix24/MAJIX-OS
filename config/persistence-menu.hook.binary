@@ -82,3 +82,24 @@ cat >> boot/grub/grub.cfg <<'TIMEOUT'
 set timeout_style=menu
 set timeout=4
 TIMEOUT
+
+# A separate USB filesystem carries verified ISO slots. Debian Live can then
+# safely keep the original MAJIX_DATA filesystem writable.
+cat >> boot/grub/grub.cfg <<GRUB_SLOTS
+if search --no-floppy --label --set=majix_updates MAJIX_UPDATES; then
+    if [ -f (\${majix_updates})/majix-updates/slot-A.iso ]; then
+        menuentry "MAJIX OS - Probar actualizacion A" {
+            loopback majix_iso (\${majix_updates})/majix-updates/slot-A.iso
+            linux (majix_iso)/live/vmlinuz ${LB_BOOTAPPEND_LIVE} findiso=/majix-updates/slot-A.iso
+            initrd (majix_iso)/live/initrd.img
+        }
+    fi
+    if [ -f (\${majix_updates})/majix-updates/slot-B.iso ]; then
+        menuentry "MAJIX OS - Probar actualizacion B" {
+            loopback majix_iso (\${majix_updates})/majix-updates/slot-B.iso
+            linux (majix_iso)/live/vmlinuz ${LB_BOOTAPPEND_LIVE} findiso=/majix-updates/slot-B.iso
+            initrd (majix_iso)/live/initrd.img
+        }
+    fi
+fi
+GRUB_SLOTS

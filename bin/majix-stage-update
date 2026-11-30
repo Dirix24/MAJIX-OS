@@ -1,0 +1,125 @@
+#!/usr/bin/python3
+"""Stage a verified MAJIX image in a free slot on a dedicated USB filesystem."""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.request import Request, urlopen
+from zipfile import BadZipFile, ZipFile
+
+INDEX = "https://raw.githubusercontent.com/Dirix24/MAJIX-OS/majix-updates/latest.json"
+IMAGE = "majix-os-0.1-alpha-amd64.iso"
+MAX_IMAGE = 12 * 1024**3
+RESERVE = 128 * 1024**2
+CHUNK = 1024**2
+
+
+def verified_index():
+    request = Request(INDEX, headers={"User-Agent": "MAJIX-OS"})
+    with urlopen(request, timeout=10) as response:
+        index = json.loads(response.read(128 * 1024))
+    digest = index["digest"]
+    if (index["schema"] != 1 or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)
+            or datetime.fromisoformat(index["expires_at"]) <= datetime.now(timezone.utc)):
+        raise ValueError("El índice es inválido o la imagen ha caducado.")
+    return index
+
+
+def update_directory(mount):
+    output = subprocess.check_output(
+        ["findmnt", "-J", "-M", str(mount), "-o", "SOURCE,FSTYPE,LABEL,VFS-OPTIONS"], text=True)
+    volume, = json.loads(output)["filesystems"]
+    device = volume["source"]
+    if (volume["label"] != "MAJIX_UPDATES" or volume["fstype"] != "ext4"
+            or "rw" not in volume["vfs-options"].split(",")
+            or not re.fullmatch(r"/dev/[A-Za-z0-9]+", device)):
+        raise ValueError("El destino debe ser una partición ext4 escribible con etiqueta MAJIX_UPDATES.")
+    topology = subprocess.check_output(
+        ["lsblk", "-snro", "TYPE,TRAN", "--", device], text=True)
+    if "disk usb" not in topology.splitlines():
+        raise ValueError("La partición de actualizaciones debe estar en un disco USB.")
+    directory = mount / "majix-updates"
+    if not directory.is_dir() or directory.is_symlink() or os.path.ismount(directory):
+        raise ValueError("Falta el directorio real majix-updates de la partición de actualizaciones.")
+    return directory
+
+
+def stage(archive, directory, slot, digest):
+    target = directory / f"slot-{slot}.iso"
+    if target.exists() or target.is_symlink():
+        raise ValueError("La ranura está ocupada. Mantén la imagen anterior y elige una ranura libre.")
+
+    with archive.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+            raise ValueError("El ZIP no coincide con la descarga verificada publicada por MAJIX.")
+        source.seek(0)
+        with ZipFile(source) as package:
+            image = package.getinfo(IMAGE)
+            sums_file = package.getinfo("SHA256SUMS")
+            if (not 0 < image.file_size <= MAX_IMAGE or sums_file.file_size > 4096
+                    or package.namelist().count(IMAGE) != 1
+                    or package.namelist().count("SHA256SUMS") != 1):
+                raise ValueError("El artefacto tiene un contenido inesperado.")
+            checksums = package.read(sums_file).decode("ascii").splitlines()
+            expected = next((line[:64] for line in checksums
+                             if re.fullmatch(r"[a-f0-9]{64} [ *]" + re.escape(IMAGE), line)), None)
+            if expected is None:
+                raise ValueError("La ISO no tiene una suma SHA-256 válida en el artefacto.")
+            if shutil.disk_usage(directory).free < image.file_size + RESERVE:
+                raise ValueError("No hay espacio para guardar otra imagen y su margen de seguridad.")
+            temporary = tempfile.NamedTemporaryFile(prefix=".incoming-", dir=directory, delete=False)
+            temp_path = Path(temporary.name)
+            try:
+                sha = hashlib.sha256()
+                with temporary as output, package.open(image) as iso:
+                    while block := iso.read(CHUNK):
+                        sha.update(block)
+                        output.write(block)
+                    if sha.hexdigest() != expected:
+                        raise ValueError("Falló la verificación SHA-256 de la ISO.")
+                    output.flush()
+                    os.fsync(output.fileno())
+                # A hard link publishes a fully written file, without replacing a slot
+                # another staging process may have completed in the meantime.
+                os.link(temp_path, target)
+                fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+            finally:
+                temp_path.unlink(missing_ok=True)
+    return target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path, help="Archivo ZIP descargado de GitHub Actions")
+    parser.add_argument("mountpoint", type=Path, help="Punto de montaje de MAJIX_UPDATES")
+    parser.add_argument("--slot", choices=("A", "B"), required=True)
+    args = parser.parse_args()
+    try:
+        subprocess.run(["majix-storage", "--require-full"], check=True)
+        directory = update_directory(args.mountpoint.resolve(strict=True))
+        index = verified_index()
+        installed = Path("/usr/lib/majix-build").read_text().strip()
+        commits = [entry[0] for entry in index["history"]]
+        if not commits or commits[0] != index["commit"] or installed not in commits[1:]:
+            raise ValueError("La imagen publicada debe ser posterior a la imagen de este equipo.")
+        target = stage(args.archive, directory, args.slot, index["digest"].removeprefix("sha256:"))
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile, subprocess.SubprocessError) as error:
+        print(f"Actualización sin aplicar: {error}", file=sys.stderr)
+        return 1
+    print(f"Imagen verificada en {target}. Reinicia y elige la ranura {args.slot}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

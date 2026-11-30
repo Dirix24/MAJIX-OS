@@ -36,7 +36,7 @@ El teclado inicial es español de España (PC105, variante Windows). El escritor
 - **Electrónica** ofrece diseño y simulación de circuitos y acceso serie. **Sistemas embebidos** programa y depura microcontroladores desde el PC. Las descripciones de los demás modos aparecen al elegirlos en el Centro de control.
 - **Buscar una compilación de MAJIX** muestra una actualización cuando la ISO posterior de `main` supera todas las pruebas y está disponible. El Centro de control muestra los cambios y ofrece **Abrir descarga en GitHub**.
 - Alpha 5 consulta el [índice de imágenes verificadas](https://github.com/Dirix24/MAJIX-OS/tree/majix-updates) al iniciar sesión y cada dos horas. Alpha 3 y Alpha 4 consultan la API de GitHub y también pueden detectar la compilación posterior. En cualquiera de ellas puedes realizar una consulta manual desde el Centro de control.
-- El aviso corresponde a la imagen arrancable. Para usarla se actualiza el medio de arranque. El aviso no modifica `MAJIX_DATA` ni escribe en el USB.
+- El aviso corresponde a la imagen arrancable. En medios UEFI preparados para ello, **Preparar actualización en una ranura USB** guarda una ISO verificada para el próximo arranque. Consulta [los requisitos y el procedimiento de recuperación](docs/actualizacion-usb.md).
 
 La imagen arranca en PC y mini PC **x86-64** con USB arrancable. Las herramientas permiten trabajar con placas Arduino, ESP y ARM desde ese equipo. Raspberry Pi y otras placas que usen ARM requieren una imagen distinta para arrancar MAJIX.
 

@@ -29,6 +29,8 @@ jobs:
         run: python3 -m py_compile developer/majix-studio developer/majix-control
       - name: Test update index
         run: python3 tests/check-build-index.py
+      - name: Test portable update staging
+        run: python3 tests/check-stage-update.py
       - name: Test storage mode detection
         run: sh tests/check-storage.sh
       - name: Verify APT signatures and payloads

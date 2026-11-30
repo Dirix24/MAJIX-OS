@@ -1,0 +1,19 @@
+# Actualización USB por ranuras en UEFI
+
+Esta función experimental usa tres ubicaciones. El medio original conserva su ISO de fábrica, la partición ext4 `MAJIX_DATA` sigue alojando la persistencia y una partición ext4 distinta llamada `MAJIX_UPDATES` aloja las imágenes de prueba. Cada imagen de la generación actual ocupa cerca de 2,5 GiB. Reserva al menos 6 GiB para dos ranuras y espacio adicional para almacenar temporalmente el ZIP. La partición de actualizaciones puede estar en un segundo USB.
+
+La ISO desde la que arranca el firmware debe incluir el menú actualizado de GRUB. Los USB de Alpha 3 a Alpha 5 grabados como ISO híbrida necesitan un medio de arranque nuevo para acceder a este menú. En el esquema habitual de 8 GB, reservar espacio para actualizaciones en el mismo dispositivo requiere migrar o redimensionar particiones. Conserva una copia externa de `MAJIX_DATA` antes de preparar otro esquema. La implementación actual requiere UEFI.
+
+## Preparar y probar una imagen
+
+1. Monta la partición USB `MAJIX_UPDATES`. Dentro crea `majix-updates` y concede permisos de escritura al usuario Live.
+2. Descarga el ZIP de la última compilación verificada desde GitHub Actions. El preparador compara su SHA-256 con el índice publicado desde CI, verifica la ISO contra el manifiesto incluido y publica un archivo completo en una ranura libre. Ambas verificaciones deben pasar.
+3. En el Centro de control elige **Preparar actualización en una ranura USB** y selecciona el ZIP, el montaje y la ranura libre A o B. También puedes ejecutar `majix-stage-update ARTEFACTO.zip MONTAJE --slot A`.
+4. Reinicia y elige **Probar actualizacion A** o **B** en GRUB. La partición que guarda la ISO debe ser distinta de `MAJIX_DATA`, porque Debian Live excluye el dispositivo que aloja la ISO de su búsqueda de persistencia.
+5. Comprueba la persistencia con `majix-storage --require-full` y revisa tus aplicaciones y ajustes.
+
+## Recuperación
+
+La entrada de fábrica permanece como predeterminada. Selecciona la entrada original o una ranura anterior si la nueva imagen falla. El preparador nunca sobrescribe una ranura ocupada. La selección automática de una versión nueva como predeterminada queda pendiente.
+
+La recuperación cambia la imagen de arranque. Ambas imágenes comparten la capa escribible de `MAJIX_DATA`, de modo que los cambios hechos por aplicaciones en esa capa también quedan presentes al volver a una imagen anterior. Para recuperar esos cambios necesitas una copia aparte.
