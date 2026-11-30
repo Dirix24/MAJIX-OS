@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MAJIX OS, sistema GNU/Linux portátil para desarrollo, electrónica e ingeniería. Descargas oficiales, documentación y verificación.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>MAJIX OS · Linux portátil para crear</title>
+  <link rel="icon" href="assets/majix.png">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/site.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="header">
+  <nav class="wrap nav" aria-label="Principal">
+    <a class="brand" href="#inicio"><img src="assets/majix.png" alt="" width="34" height="34"> MAJIX<span>OS</span></a>
+    <div class="nav-links"><a href="#caracteristicas">Características</a><a href="#capturas">Capturas</a><a href="#documentacion">Documentación</a></div>
+    <a class="button small" href="#descargas">Descargas <span aria-hidden="true">↓</span></a>
+  </nav>
+</header>
+<main id="contenido">
+  <section class="hero wrap" id="inicio" aria-labelledby="titulo">
+    <div class="hero-text">
+      <p class="eyebrow"><span class="light"></span> GNU/Linux portátil · AMD64</p>
+      <h1 id="titulo">Tu taller tecnológico,<br><em>en un USB.</em></h1>
+      <p class="intro">Desarrolla software, diseña circuitos y trabaja con tus proyectos desde distintos equipos. MAJIX OS reúne Debian, KDE Plasma y herramientas que puedes añadir según lo que necesites.</p>
+      <div class="actions"><a class="button primary" href="#descargas">Ver descargas <span aria-hidden="true">↓</span></a><a class="button" href="#usb">Crear un USB arrancable <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <figure class="hero-visual">
+      <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>MAJIX OS · Escritorio</span></div><img src="assets/escritorio.webp" alt="Escritorio KDE Plasma de MAJIX OS con Fastfetch abierto y el panel de aplicaciones centrado" width="1440" height="880" fetchpriority="high"></div>
+    </figure>
+  </section>
+
+  <section class="band" id="descargas" aria-labelledby="descargas-titulo">
+    <div class="wrap section">
+      <p class="eyebrow"><span class="light"></span> Versiones oficiales</p>
+      <h2 id="descargas-titulo">Descarga MAJIX OS</h2>
+      <noscript><p class="note">Activa JavaScript para consultar los manifiestos desde la web, o revisa las <a href="https://github.com/Dirix24/MAJIX-OS/releases">publicaciones en GitHub</a>.</p></noscript>
+      <div class="grid two">
+        <article class="card release"><p class="tag">Stable</p><h3>ISO estable</h3><p id="stable-status" role="status">La disponibilidad se comprueba en el manifiesto oficial.</p><p id="stable-meta" class="meta" hidden></p><p id="stable-digest" class="digest" hidden></p><a id="stable-link" class="button primary" hidden>Descargar ISO estable ↓</a></article>
+        <article class="card release"><p class="tag alpha">Alpha · Para pruebas</p><h3 id="alpha-title">Compilación de desarrollo</h3><p id="alpha-status" role="status">Consulta el índice oficial para ver la compilación más reciente.</p><p id="alpha-meta" class="meta" hidden></p><p id="alpha-digest" class="digest" hidden></p><a id="alpha-link" class="button" href="https://raw.githubusercontent.com/Dirix24/MAJIX-OS/majix-updates/latest.json">Consultar el manifiesto ↗</a></article>
+      </div>
+      <p class="note">Verifica la descarga antes de escribirla en un USB. <a href="#verificacion">Guía de verificación ↗</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="caracteristicas" aria-labelledby="caracteristicas-titulo">
+    <p class="eyebrow"><span class="light"></span> Características</p>
+    <h2 id="caracteristicas-titulo">Un escritorio para trabajar</h2>
+    <div class="grid three">
+      <article class="card"><h3>USB con persistencia</h3><p>La partición MAJIX_DATA permite guardar proyectos, ajustes y programas entre sesiones cuando el medio está preparado para ello.</p></article>
+      <article class="card"><h3>KDE Plasma en español</h3><p>Explora archivos con Dolphin, edita con Kate y abre Konsole para programar o administrar el equipo.</p></article>
+      <article class="card"><h3>Herramientas por disciplina</h3><p>Elige perfiles de desarrollo, electrónica o robótica. Tec Universal permite instalar las herramientas según las necesites.</p></article>
+    </div>
+  </section>
+  <section class="band" id="capturas" aria-labelledby="capturas-titulo"><div class="wrap section">
+    <p class="eyebrow"><span class="light"></span> Capturas reales</p><h2 id="capturas-titulo">MAJIX OS en uso</h2>
+    <div class="grid two gallery">
+      <figure><a href="assets/escritorio.webp"><img src="assets/escritorio.webp" width="1440" height="880" loading="lazy" alt="Ampliar fotografía de Konsole con el emblema de MAJIX en Fastfetch"></a><figcaption>Konsole y Fastfetch en KDE Plasma.</figcaption></figure>
+      <figure><a href="assets/control.webp"><img src="assets/control.webp" width="1280" height="724" loading="lazy" alt="Ampliar fotografía del Centro de control con la consulta de actualizaciones"></a><figcaption>Centro de control y consulta de actualizaciones.</figcaption></figure>
+    </div>
+    <p class="note">Fotografías del sistema Alpha arrancado desde USB en hardware real.</p>
+  </div></section>
+
+  <section class="wrap section" id="documentacion" aria-labelledby="documentacion-titulo">
+    <p class="eyebrow"><span class="light"></span> Primeros pasos</p><h2 id="documentacion-titulo">Documentación y soporte</h2>
+    <div class="grid two guides">
+      <article class="card" id="requisitos"><h3>Requisitos de hardware</h3><ul><li>Procesador Intel o AMD x86-64 y firmware capaz de arrancar desde USB.</li><li>Si usas la ISO Alpha actual en UEFI, desactiva Secure Boot para probarla.</li><li>Para un USB con persistencia y dos ranuras de actualización, la guía del proyecto indica al menos 16 GB.</li></ul><p>La imagen actual es AMD64. Las placas ARM requieren una imagen específica.</p></article>
+      <article class="card" id="usb"><h3>Crear un USB arrancable</h3><ol><li>Descarga y verifica la ISO. Haz una copia de los datos de la memoria que vas a usar.</li><li>En un grabador de imágenes, selecciona la ISO y comprueba el modelo y la capacidad de la unidad de destino. La grabación borra sus datos.</li><li>Enciende el equipo, abre el menú de arranque del firmware y selecciona el USB. Elige <strong>Iniciar MAJIX OS</strong>.</li></ol><p><a href="https://github.com/Dirix24/MAJIX-OS/blob/main/docs/persistencia.md">Preparar la persistencia ↗</a></p></article>
+      <article class="card" id="terminal"><h3>Actualizar desde la terminal</h3><p>Comprueba si hay una imagen MAJIX más reciente.</p><pre><code>majix-build-check</code></pre><p>Para los paquetes Debian en una sesión persistente, comprueba primero el almacenamiento y revisa lo que propone APT.</p><pre><code>majix-storage --require-full &amp;&amp; sudo apt update &amp;&amp; sudo apt upgrade</code></pre><p>Si tu USB tiene una partición de actualizaciones y una ranura A libre, prepara allí el ZIP oficial. Sustituye la ruta por el punto de montaje de tu partición.</p><pre><code>majix-stage-update ARCHIVO.zip /ruta/a/MAJIX_UPDATES --slot A</code></pre><p><a href="https://github.com/Dirix24/MAJIX-OS/blob/main/docs/actualizacion-usb.md">Preparar una ISO en una ranura y recuperar el arranque ↗</a></p></article>
+      <article class="card" id="verificacion"><h3>Verificar las descargas</h3><p>En el artefacto Alpha, compara el SHA-256 del ZIP con el campo <code>digest</code> del manifiesto oficial.</p><pre><code>sha256sum majix-os-0.1-alpha-amd64.zip</code></pre><p>Tras extraer el ZIP, comprueba la ISO con el archivo incluido.</p><pre><code>sha256sum -c SHA256SUMS</code></pre><p>Cuando exista un manifiesto Stable con ISO directa, compara la suma de la ISO con la publicada. Usa una firma separada solo si el proyecto publica también su clave y las instrucciones oficiales.</p></article>
+    </div>
+    <div class="actions"><a class="button" href="https://github.com/Dirix24/MAJIX-OS/tree/main/docs">Ver documentación ↗</a><a class="button" href="https://github.com/Dirix24/MAJIX-OS/issues">Informar de un problema ↗</a></div>
+  </section>
+  <section class="band" id="historial" aria-labelledby="historial-titulo"><div class="wrap section">
+    <p class="eyebrow"><span class="light"></span> Historial</p><h2 id="historial-titulo">Versiones y cambios</h2>
+    <div class="grid two">
+      <article class="card"><h3>Publicaciones</h3><p id="history-status" role="status">Consulta las publicaciones oficiales en GitHub.</p><ul id="releases-list" class="history" hidden></ul><a href="https://github.com/Dirix24/MAJIX-OS/releases">Historial en GitHub Releases ↗</a></article>
+      <article class="card"><h3>Cambios de la última Alpha</h3><ul id="changes-list" class="history" hidden></ul><a href="https://github.com/Dirix24/MAJIX-OS/commits/main/">Historial de código ↗</a></article>
+    </div>
+  </div></section>
+  <section class="wrap section" id="proyecto" aria-labelledby="proyecto-titulo">
+    <p class="eyebrow"><span class="light"></span> Proyecto abierto</p><h2 id="proyecto-titulo">Acerca de MAJIX OS</h2>
+    <div class="grid two"><article class="card"><h3>Código fuente y licencia</h3><p>MAJIX OS es un proyecto GNU/Linux basado en Debian para programación, electrónica e ingeniería. Su código se publica bajo GPL-3.0. Los paquetes de terceros conservan sus respectivas licencias.</p><p><a href="https://github.com/Dirix24/MAJIX-OS">Código fuente ↗</a> · <a href="https://github.com/Dirix24/MAJIX-OS/blob/main/LICENSE">Licencia GPL-3.0 ↗</a></p></article>
+    <article class="card" id="privacidad"><h3>Política de privacidad</h3><p>Esta web se sirve como archivos estáticos y funciona sin cookies propias, analítica, anuncios ni almacenamiento en el navegador. Para mostrar versiones, consulta fuentes públicas de GitHub desde tu navegador. GitHub Pages y GitHub procesan las solicitudes de red según su propia política.</p><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Política de privacidad de GitHub ↗</a></p></article></div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><a class="brand" href="#inicio"><img src="assets/majix.png" alt="" width="32" height="32"> MAJIX<span>OS</span></a><a href="#privacidad">Privacidad</a><a href="https://github.com/Dirix24/MAJIX-OS">GitHub ↗</a></div></footer>
+</body>
+</html>
