@@ -54,8 +54,13 @@ gpgv --keyring "$trusted" "$archive/dists/developer/InRelease"
 
 # The old branch remains visible if signing, validation or the push fails.
 git -C "$work/pages" add -- apt
-if git -C "$work/pages" diff --cached --quiet; then exit 0; fi
-git -C "$work/pages" -c user.name='github-actions[bot]' \
-    -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "Actualizar archivo APT developer desde $(git rev-parse --short HEAD)"
-git -C "$work/pages" push origin HEAD:refs/heads/gh-pages
+if ! git -C "$work/pages" diff --cached --quiet; then
+    git -C "$work/pages" -c user.name='github-actions[bot]' \
+        -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+        commit -m "Actualizar archivo APT developer desde $(git rev-parse --short HEAD)"
+    git -C "$work/pages" push origin HEAD:refs/heads/gh-pages
+fi
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    digest=$(sha256sum "$archive/dists/developer/InRelease")
+    printf 'index_sha256=%s\n' "${digest%% *}" >> "$GITHUB_OUTPUT"
+fi
