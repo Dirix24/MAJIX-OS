@@ -1,17 +1,25 @@
 {
   "schema": 1,
-  "commit": "12fa781fbe191e40d750e85f7a9cc00cd4f978f0",
-  "run_id": 46749691427,
-  "run_number": 42,
-  "version": "0.1.0~alpha.42",
+  "commit": "71cfb3ee1d8e575d832b9f455011cfd856861d02",
+  "run_id": 46771506317,
+  "run_number": 44,
+  "version": "0.1.0~alpha.44",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-12-01T21:46:19Z",
-  "download_size": 2684900306,
-  "artifact_id": 15542574655,
-  "digest": "sha256:44e63c18e5a267ede68450122bf0759e038310682efd883ce289b6383a255cd1",
-  "expires_at": "2027-03-01T21:30:53Z",
+  "published_at": "2026-12-01T23:52:17Z",
+  "download_size": 2684899789,
+  "artifact_id": 15552598862,
+  "digest": "sha256:e407662237242f21eac142faef19a0aabdbb36527e9156be16a93b3a0bb60755",
+  "expires_at": "2027-03-01T23:37:17Z",
   "history": [
+    [
+      "71cfb3ee1d8e575d832b9f455011cfd856861d02",
+      "Esperar los avisos de contraseña en la prueba de cuenta Live"
+    ],
+    [
+      "cddc115b5107d01aad69752155bc43daae75c8a1",
+      "Permitir elegir la cuenta del USB persistente al primer arranque"
+    ],
     [
       "12fa781fbe191e40d750e85f7a9cc00cd4f978f0",
       "Evitar la contraseña al volver a la sesión Live de Plasma"
