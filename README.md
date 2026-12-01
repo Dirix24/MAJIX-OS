@@ -71,6 +71,10 @@ Abre **MAJIX Studio** desde el lanzador. Escribe un nombre de carpeta, seleccion
 | **USB de MAJIX** | En `MAJIXProjects`, dentro de la partición `MAJIX_DATA` del propio USB de arranque. |
 | **Dispositivo conectado** | En otra memoria o unidad extraíble escribible que selecciones. Pulsa **Actualizar unidades** después de conectarla. |
 
+## Actualizaciones con APT
+
+La [guía de actualización APT](docs/apt-nativo.md) describe los comandos, los canales en preparación y el alcance de las actualizaciones en un USB persistente.
+
 ## Qué ocurre al reiniciar
 
 - **Guardado completo.** Con `MAJIX_DATA` preparada y `/ union` en `persistence.conf`, el modo predeterminado conserva archivos, ajustes y paquetes instalados durante la sesión.

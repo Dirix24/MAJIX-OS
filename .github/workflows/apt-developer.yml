@@ -1,0 +1,43 @@
+name: Publicar archivo APT developer
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '21 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: majix-apt-pages
+  queue: max
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.MAJIX_APT_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    environment: majix-developer
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MAJIX_APT_PAGES_TOKEN }}
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils gnupg
+      - name: Probar paquetes y firmas
+        run: |
+          sh -n bin/majix-update
+          python3 -m py_compile developer/majix-control developer/majix-studio
+          sh tests/check-storage.sh
+          sh tests/check-apt-archive.sh
+      - name: Preparar paquetes e índices
+        env:
+          SIGNING_KEY: ${{ secrets.MAJIX_APT_SIGNING_KEY }}
+          FINGERPRINT: ${{ vars.MAJIX_APT_SIGNING_FINGERPRINT }}
+        run: bash packaging/publish-apt-developer.sh

@@ -35,6 +35,20 @@ done
 for unit in service timer; do
     install -D -m 0644 "$dev/majix-build-check.$unit" "$build/usr/lib/systemd/user/majix-build-check.$unit"
 done
+for unit in service timer; do
+    install -D -m 0644 "$dev/majix-apt-refresh.$unit" "$build/usr/lib/systemd/system/majix-apt-refresh.$unit"
+done
+mkdir -p "$build/usr/lib/systemd/system/timers.target.wants"
+ln -s ../majix-apt-refresh.timer "$build/usr/lib/systemd/system/timers.target.wants/majix-apt-refresh.timer"
+cat > "$build/DEBIAN/postinst" <<'POSTINST'
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    systemctl --no-block start majix-apt-refresh.timer || true
+fi
+POSTINST
+chmod 0755 "$build/DEBIAN/postinst"
 install -D -m 0644 "$dev/ksmserverrc" "$build/etc/xdg/ksmserverrc"
 install -D -m 0644 "$dev/kscreenlockerrc" "$build/etc/xdg/kscreenlockerrc"
 install -D -m 0644 "$dev/majix-session.desktop" "$build/etc/xdg/autostart/majix-session.desktop"

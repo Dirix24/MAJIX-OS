@@ -50,6 +50,77 @@ grep -Fx installed /usr/share/majix/ci-fixture
 """
 
 
+APT_WRITE = """
+fixture=$(find /run/live/persistence /run/live/overlay -maxdepth 2 -name qa-apt -type d 2>/dev/null | head -1)
+test -n "$fixture"
+systemctl stop majix-apt-refresh.timer majix-apt-refresh.service
+cat >/etc/apt/sources.list.d/majix.sources <<EOF
+Types: deb
+URIs: file:$fixture/archive
+Suites: developer
+Components: main
+Signed-By: $fixture/ci-keyring.gpg
+EOF
+version=$(dpkg-query -W -f='${Version}' majix-desktop)
+dpkg --compare-versions "$version" lt 0.1.2~ci1
+/usr/bin/majix-update refresh --scheduled
+/usr/bin/majix-update check | grep -F '0.1.2~ci1'
+printf 's\\n\\n' | script -q -e -c 'LC_ALL=C /usr/bin/majix-update upgrade' /dev/null
+test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
+rm /etc/apt/sources.list.d/majix.sources
+sync
+"""
+
+APT_VERIFY = """
+test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
+fixture=$(find /run/live/persistence /run/live/overlay -maxdepth 2 -name qa-apt -type d 2>/dev/null | head -1)
+test -n "$fixture"
+sed -i 's/^Origin: MAJIX$/Origin: Alterado/' "$fixture/archive/dists/developer/InRelease"
+cat >/etc/apt/sources.list.d/majix.sources <<EOF
+Types: deb
+URIs: file:$fixture/archive
+Suites: developer
+Components: main
+Signed-By: $fixture/ci-keyring.gpg
+EOF
+if /usr/bin/majix-update refresh --scheduled; then
+    echo 'APT aceptó un InRelease modificado' >&2
+    exit 1
+fi
+test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
+"""
+
+
+def apt_fixture(destination):
+    repository = Path(__file__).resolve().parents[1]
+    destination.mkdir()
+    destination.chmod(0o755)
+    with tempfile.TemporaryDirectory(prefix="majix-gpg-") as home:
+        env = dict(os.environ, GNUPGHOME=home)
+        try:
+            subprocess.run(
+                ["gpg", "--batch", "--passphrase", "", "--quick-generate-key",
+                 "MAJIX QEMU fixture", "ed25519", "sign", "1d"], env=env, check=True,
+            )
+            keys = subprocess.check_output(
+                ["gpg", "--batch", "--with-colons", "--list-secret-keys"], env=env, text=True,
+            )
+            fingerprint = next(line.split(":")[9] for line in keys.splitlines() if line.startswith("fpr:"))
+            with (destination / "ci-keyring.gpg").open("wb") as file:
+                subprocess.run(["gpg", "--batch", "--export", fingerprint], env=env, stdout=file, check=True)
+            archive = destination / "archive"
+            subprocess.run(
+                [str(repository / "packaging/build-components.sh"), str(archive / "pool/main"), "0.1.2~ci1"],
+                check=True,
+            )
+            subprocess.run(
+                [str(repository / "packaging/sign-archive.sh"), str(archive), "developer", fingerprint],
+                env=env, check=True,
+            )
+        finally:
+            subprocess.run(["gpgconf", "--kill", "gpg-agent"], env=env, check=False)
+
+
 def boot(iso, kernel, initrd, usb, script, *, require_shutdown=True):
     # A root debug shell is enabled only via this test VM's kernel command line.
     args = [
@@ -104,12 +175,13 @@ def main(iso, kernel, initrd):
         root = path / "filesystem"
         root.mkdir()
         (root / "persistence.conf").write_text("/ union\n")
+        apt_fixture(root / "qa-apt")
         disk = path / "data.img"
         with disk.open("wb") as image:
             image.truncate(512 * 1024**2)
         subprocess.run(["mke2fs", "-q", "-t", "ext4", "-L", "MAJIX_DATA", "-d", root, disk], check=True)
-        boot(iso, kernel, initrd, disk, WRITE)
-        boot(iso, kernel, initrd, disk, VERIFY, require_shutdown=False)
+        boot(iso, kernel, initrd, disk, WRITE + APT_WRITE)
+        boot(iso, kernel, initrd, disk, VERIFY + APT_VERIFY, require_shutdown=False)
 
 
 if __name__ == "__main__":

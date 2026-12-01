@@ -118,6 +118,9 @@ class ControlCenter(QWidget):
         self.check.finished.connect(self.show_update)
         self.check.errorOccurred.connect(lambda _: self.update.setEnabled(True))
         layout.addWidget(self.update)
+        packages = QPushButton("Actualizar paquetes con APT en Konsole")
+        packages.clicked.connect(self.open_package_updates)
+        layout.addWidget(packages)
         stage = QPushButton("Preparar actualización en una ranura USB")
         stage.clicked.connect(self.stage_update)
         layout.addWidget(stage)
@@ -242,6 +245,12 @@ class ControlCenter(QWidget):
                                   archive, mount, "--slot", slot])
             except OSError as error:
                 QMessageBox.warning(self, "Actualización", f"No se pudo abrir Konsole. {error}")
+
+    def open_package_updates(self):
+        try:
+            subprocess.Popen(["konsole", "--hold", "-e", "/usr/bin/majix-update", "upgrade"])
+        except OSError as error:
+            QMessageBox.warning(self, "Actualizaciones APT", f"No se pudo abrir Konsole. {error}")
 
     def check_update(self):
         self.update.setEnabled(False)

@@ -3,6 +3,6 @@ Description=Comprobación periódica de imágenes de MAJIX OS
 PartOf=graphical-session.target
 
 [Timer]
-OnActiveSec=75s
-OnUnitActiveSec=2h
+OnActiveSec=5min
+OnUnitActiveSec=15min
 AccuracySec=15s

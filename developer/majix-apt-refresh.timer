@@ -1,0 +1,8 @@
+[Unit]
+Description=Sincronización periódica del índice APT oficial de MAJIX OS
+
+[Timer]
+OnBootSec=1min
+OnCalendar=*-*-* 00/2:12:00
+RandomizedDelaySec=3min
+Persistent=true

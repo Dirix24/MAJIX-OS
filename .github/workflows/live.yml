@@ -116,7 +116,7 @@ jobs:
           done
           tail -100 boot.log
           exit 1
-      - name: Verify persistence across two boots
+      - name: Verify persistence and signed APT update across two QEMU boots
         working-directory: ${{ runner.temp }}/majix
         run: |
           python3 "$GITHUB_WORKSPACE/tests/check-persistence-qemu.py" \

@@ -5,7 +5,7 @@ on:
     inputs:
       channel:
         type: choice
-        options: [developer, beta, stable]
+        options: [developer, testing, beta, stable]
         required: true
       version:
         type: string
@@ -27,6 +27,8 @@ jobs:
       - name: Check and build
         run: |
           sh tests/check-storage.sh
+          sh -n bin/majix-update
+          sh -n packaging/build-keyring.sh
           python3 -m py_compile developer/majix-control developer/majix-studio
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends apt-utils gnupg
