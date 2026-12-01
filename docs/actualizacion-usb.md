@@ -35,3 +35,25 @@ En un entorno Debian 13 AMD64 con live-build, ejecuta `sudo bash build-live.sh /
 Los envíos a `main` compilan y prueban la ISO en GitHub Actions. La publicación conserva el índice de la compilación verificada más reciente en `majix-updates`. Cada imagen de CI tiene un commit y una versión `0.1.0~alpha.N`, donde N es el número de ejecución. Las versiones anteriores del actualizador siguen reconociendo el mismo índice.
 
 El kernel y sus cabeceras se seleccionan mediante los metapaquetes AMD64 de Debian 13. Las actualizaciones de kernel para el USB se prueban arrancando una ISO nueva con el kernel, módulos e initramfs correspondientes. El índice actual vincula las sumas SHA-256 publicadas por GitHub y las descargas aún provienen de GitHub Actions.
+
+### Publicación numerada con firma
+
+El flujo incluye una opción de publicación de versiones `alpha.N` como GitHub Releases. Para habilitarla en el repositorio, configura `MAJIX_IMAGE_RELEASES=true`, la variable `MAJIX_IMAGE_SIGNING_FINGERPRINT` con los 40 dígitos hexadecimales en mayúsculas de la clave OpenPGP, y el secreto `MAJIX_IMAGE_SIGNING_KEY` con su clave privada de firma para CI. Usa una clave dedicada a imágenes y guarda su copia y su certificado de revocación fuera de CI. La clave pública debe distribuirse por una vía de confianza independiente. La rama `majix-updates` sigue exponiendo el índice compatible con las versiones instaladas.
+
+La publicación parte de la ISO que superó el trabajo de compilación y pruebas. Si mide más de 1900 MiB, el flujo la divide en partes numeradas para alojarla en GitHub. `image.json` contiene la versión, el commit, el historial y los tamaños y hashes SHA-256 de las partes y de la ISO completa. `image.json.sig` firma los bytes del manifiesto. El índice enlaza el manifiesto y su firma después de publicar la versión. Los enlaces versionados se mantienen mientras se conserven la versión y sus archivos en GitHub.
+
+Para comprobar una descarga con una clave ya verificada por una vía independiente, ejecuta:
+
+```bash
+gpgv --keyring /ruta/clave-publica-verificada.gpg image.json.sig image.json
+```
+
+Comprueba el tamaño y SHA-256 de cada archivo frente al manifiesto firmado. Si hay partes, concaténalas en el orden de `parts` y verifica el tamaño y SHA-256 de la ISO resultante frente a `image`. Si falla alguna comprobación, descarta la descarga. Si se interrumpe una publicación antes de hacerla pública, una reejecución del mismo flujo puede reanudar el borrador. Una versión pública con archivos diferentes requiere una compilación nueva.
+
+La generación de partes, su recomposición y la detección de alteraciones en el manifiesto firmado tienen prueba local. Antes de activar la opción en producción, queda validar una publicación de extremo a extremo en GitHub Actions. El Centro de control sigue usando el preparador de ZIP y la selección UEFI descritos arriba.
+
+### Requisitos pendientes para el arranque automático
+
+La transición a A/B automático requiere un cargador capaz de registrar de forma fiable un intento pendiente antes de iniciar la ISO, una confirmación tras verificar el arranque y un retorno a la última imagen válida cuando la confirmación no llega. En los USB cuyo cargador original vive en una ISO de solo lectura, se requiere una vía de migración del arranque compatible con el medio existente. La capa de sistema compartida de `MAJIX_DATA` también requiere un plan de copia y migración reversible para paquetes, ajustes y aplicaciones antes de activarla con una imagen nueva.
+
+La prueba de aceptación debe usar QEMU con OVMF y discos desechables. Debe instalar desde una versión anterior, validar el arranque y un segundo reinicio con la nueva versión, comparar proyectos, paquetes y ajustes persistentes, y verificar la recuperación ante una descarga alterada, espacio insuficiente, instalación interrumpida y arranque sin confirmación. Un disco interno virtual con contenido conocido permite verificar que el proceso lo deja intacto. Hasta superar esa matriz, usa la entrada de fábrica y una copia externa de `MAJIX_DATA` para la recuperación.

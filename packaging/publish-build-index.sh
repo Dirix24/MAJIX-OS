@@ -63,6 +63,21 @@ index = {
 (work / "latest.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n")
 PY
 test -s "$MAJIX_INDEX_DIR/latest.json" || exit 0
+if [[ $# -eq 2 ]]; then
+    bash packaging/publish-image-release.sh "$2" "$MAJIX_INDEX_DIR/latest.json"
+    python3 - "$MAJIX_INDEX_DIR/latest.json" <<'PYRELEASE'
+import json
+import os
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+index = json.loads(path.read_text())
+base = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/alpha.{index['run_number']}"
+index["release"] = {"manifest": f"{base}/image.json", "signature": f"{base}/image.json.sig"}
+path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n")
+PYRELEASE
+fi
 blob=$(git hash-object -w "$MAJIX_INDEX_DIR/latest.json")
 tree=$(printf '100644 blob %s\tlatest.json\n' "$blob" | git mktree)
 if [[ -n "$parent" ]]; then
