@@ -37,8 +37,53 @@ printf 'Package: majix-ci-fixture\nVersion: 1.0.0\nArchitecture: all\nMaintainer
 echo 'installed' >/tmp/majix-fixture/usr/share/majix/ci-fixture
 dpkg-deb --build /tmp/majix-fixture /tmp/majix-fixture.deb
 dpkg --install /tmp/majix-fixture.deb
-printf 'usuario-ci\\nMAJIX-CI-pass123!\\nMAJIX-CI-pass123!\\n' |
-    script -q -e -c /usr/lib/majix/majix-first-account /dev/null
+python3 - <<'PYACCOUNT'
+import errno
+import os
+import pty
+import select
+import sys
+import time
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.environ["LC_ALL"] = "C"
+    os.execl("/usr/lib/majix/majix-first-account", "majix-first-account")
+pending = b""
+for prompt, value in (
+    (b"Nombre de usuario:", b"usuario-ci"),
+    (b"New password:", b"MAJIX-CI-pass123!"),
+    (b"Retype new password:", b"MAJIX-CI-pass123!"),
+):
+    deadline = time.monotonic() + 15
+    while prompt not in pending:
+        timeout = deadline - time.monotonic()
+        if timeout <= 0 or not select.select([fd], [], [], timeout)[0]:
+            raise RuntimeError(f"No se recibió el aviso {{prompt!r}}")
+        data = os.read(fd, 4096)
+        if not data:
+            raise RuntimeError("Terminó el asistente de cuenta")
+        sys.stdout.buffer.write(data)
+        sys.stdout.buffer.flush()
+        pending += data
+    pending = pending.split(prompt, 1)[1]
+    os.write(fd, value + b"\\n")
+while select.select([fd], [], [], 15)[0]:
+    try:
+        data = os.read(fd, 4096)
+    except OSError as error:
+        if error.errno != errno.EIO:
+            raise
+        break
+    if not data:
+        break
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+else:
+    raise RuntimeError("El asistente de cuenta no terminó")
+_, status = os.waitpid(pid, 0)
+assert os.waitstatus_to_exitcode(status) == 0
+PYACCOUNT
 test "$(cat /var/lib/majix/first-account)" = usuario-ci
 sync
 """
