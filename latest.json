@@ -1,17 +1,25 @@
 {
   "schema": 1,
-  "commit": "aadd112709b3e219d8b827b36e518d0766c2e749",
-  "run_id": 46729483859,
-  "run_number": 33,
-  "version": "0.1.0~alpha.33",
+  "commit": "59c4a0bf3d40cd9da22fe544092c538cf0636582",
+  "run_id": 46736255347,
+  "run_number": 35,
+  "version": "0.1.0~alpha.35",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-12-01T20:01:30Z",
-  "download_size": 2684902597,
-  "artifact_id": 15533587244,
-  "digest": "sha256:b08f10773483cb02c9e2018030e29eeed3df3c418a0f01d450b65c43c0cf2656",
-  "expires_at": "2027-03-01T19:43:12Z",
+  "published_at": "2026-12-01T20:38:10Z",
+  "download_size": 2684902427,
+  "artifact_id": 15536627945,
+  "digest": "sha256:32e1a5c54f967fab971af925e088afc8d86b9796c8bb488eaba89ec7d73fecf5",
+  "expires_at": "2027-03-01T20:18:41Z",
   "history": [
+    [
+      "59c4a0bf3d40cd9da22fe544092c538cf0636582",
+      "Exigir QEMU y verificar la publicación APT en Pages"
+    ],
+    [
+      "e55e2a3087aaa72348391ab83370d932ab461050",
+      "Integrar actualizaciones APT y sincronización remota de MAJIX"
+    ],
     [
       "aadd112709b3e219d8b827b36e518d0766c2e749",
       "Preparar publicación numerada y firmada de imágenes MAJIX"
