@@ -1,9 +1,8 @@
 [Unit]
-Description=Consultar actualizaciones APT y de recuperación de MAJIX OS
+Description=Buscar nuevas imágenes verificadas de MAJIX OS
 PartOf=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=-/bin/sh -c 'test -r /etc/apt/sources.list.d/majix.sources || exec /usr/bin/majix-build-check --notify'
-ExecStart=/usr/bin/majix-update check --notify
-TimeoutStartSec=90
+ExecStart=/usr/bin/majix-build-check --notify
+TimeoutStartSec=60

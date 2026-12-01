@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 import selectors
 import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -49,81 +48,6 @@ test "$(getent shadow majix-ci | cut -d: -f2)" = {shlex.quote(PASSWORD_HASH)}
 test "$(dpkg-query -W -f='${{db:Status-Status}}' majix-ci-fixture)" = installed
 grep -Fx installed /usr/share/majix/ci-fixture
 """
-
-
-APT_WRITE = """
-fixture=$(find /run/live/persistence /run/live/overlay -maxdepth 2 -name qa-apt -type d 2>/dev/null | head -1)
-test -n "$fixture"
-systemctl stop majix-apt-refresh.timer majix-apt-refresh.service
-cat >/etc/apt/sources.list.d/majix.sources <<EOF
-Types: deb
-URIs: file:$fixture/archive
-Suites: developer
-Components: main
-Signed-By: $fixture/ci-keyring.gpg
-EOF
-version=$(dpkg-query -W -f='${Version}' majix-desktop)
-dpkg --compare-versions "$version" lt 0.1.2~ci1
-/usr/bin/majix-update refresh --scheduled
-/usr/bin/majix-update check | grep -F '0.1.2~ci1'
-printf 's\\n\\n' | script -q -e -c 'LC_ALL=C /usr/bin/majix-update upgrade' /dev/null
-test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
-rm /etc/apt/sources.list.d/majix.sources
-sync
-"""
-
-APT_VERIFY = """
-systemctl stop majix-apt-refresh.timer majix-apt-refresh.service
-test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
-fixture=$(find /run/live/persistence /run/live/overlay -maxdepth 2 -name qa-apt -type d 2>/dev/null | head -1)
-test -n "$fixture"
-sed -i 's/^Origin: MAJIX$/Origin: Alterado/' "$fixture/archive/dists/developer/InRelease"
-cat >/etc/apt/sources.list.d/majix.sources <<EOF
-Types: deb
-URIs: file:$fixture/archive
-Suites: developer
-Components: main
-Signed-By: $fixture/ci-keyring.gpg
-EOF
-if /usr/bin/majix-update refresh --scheduled; then
-    echo 'APT aceptó un InRelease modificado' >&2
-    exit 1
-fi
-test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
-"""
-
-
-def apt_fixture(destination, package, version):
-    repository = Path(__file__).resolve().parents[1]
-    destination.mkdir()
-    destination.chmod(0o755)
-    with tempfile.TemporaryDirectory(prefix="majix-gpg-") as home:
-        env = dict(os.environ, GNUPGHOME=home)
-        try:
-            subprocess.run(
-                ["gpg", "--batch", "--passphrase", "", "--quick-generate-key",
-                 "MAJIX QEMU fixture", "ed25519", "sign", "1d"], env=env, check=True,
-            )
-            keys = subprocess.check_output(
-                ["gpg", "--batch", "--with-colons", "--list-secret-keys"], env=env, text=True,
-            )
-            fingerprint = next(line.split(":")[9] for line in keys.splitlines() if line.startswith("fpr:"))
-            with (destination / "ci-keyring.gpg").open("wb") as file:
-                subprocess.run(["gpg", "--batch", "--export", fingerprint], env=env, stdout=file, check=True)
-            archive = destination / "archive"
-            pool = archive / "pool/main"
-            if package:
-                pool.mkdir(parents=True)
-                shutil.copyfile(package, pool / f"majix-desktop_{version}_all.deb")
-            else:
-                subprocess.run([str(repository / "packaging/build-components.sh"), str(pool), version],
-                               check=True)
-            subprocess.run(
-                [str(repository / "packaging/sign-archive.sh"), str(archive), "developer", fingerprint],
-                env=env, check=True,
-            )
-        finally:
-            subprocess.run(["gpgconf", "--kill", "gpg-agent"], env=env, check=False)
 
 
 def boot(iso, kernel, initrd, usb, script, *, require_shutdown=True):
@@ -174,20 +98,18 @@ def boot(iso, kernel, initrd, usb, script, *, require_shutdown=True):
                 vm.kill()
 
 
-def main(iso, kernel, initrd, package=None, version="0.1.2~ci1"):
+def main(iso, kernel, initrd):
     with tempfile.TemporaryDirectory(prefix="majix-persistence-") as directory:
         path = Path(directory)
         root = path / "filesystem"
         root.mkdir()
         (root / "persistence.conf").write_text("/ union\n")
-        apt_fixture(root / "qa-apt", package, version)
         disk = path / "data.img"
         with disk.open("wb") as image:
             image.truncate(512 * 1024**2)
         subprocess.run(["mke2fs", "-q", "-t", "ext4", "-L", "MAJIX_DATA", "-d", root, disk], check=True)
-        boot(iso, kernel, initrd, disk, WRITE + APT_WRITE.replace("0.1.2~ci1", version))
-        boot(iso, kernel, initrd, disk, VERIFY + APT_VERIFY.replace("0.1.2~ci1", version),
-             require_shutdown=False)
+        boot(iso, kernel, initrd, disk, WRITE)
+        boot(iso, kernel, initrd, disk, VERIFY, require_shutdown=False)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ La numeración de cada imagen verificada figura en el índice oficial y se puede
 - Centro de control con versión, procesador, memoria, espacio libre, temperaturas y persistencia. Los perfiles tecnológicos abren Konsole para revisar y confirmar la instalación mediante APT.
 - Studio abre proyectos existentes y realiza las operaciones de guardado en segundo plano.
 - ZRAM con compresión LZ4 y tamaño según la memoria. Ante agotamiento grave de RAM y swap, EarlyOOM puede cerrar un proceso para recuperar la respuesta del sistema.
-- Paquete DEB de aplicaciones MAJIX, canales APT firmados y un comando de actualización de componentes. La [guía de desarrollo y recuperación](docs/portable-foundation.md) explica la configuración pendiente y las pruebas.
+- Aplicaciones MAJIX integradas en la ISO, actualizaciones de imagen verificadas y acceso a los repositorios oficiales de Debian para paquetes y perfiles tecnológicos. La [guía de continuidad y recuperación](docs/portable-foundation.md) describe las pruebas y la retirada del antiguo canal MAJIX.
 
 ## Escritorio y modos tecnológicos
 
@@ -70,10 +70,6 @@ Abre **MAJIX Studio** desde el lanzador. Escribe un nombre de carpeta, seleccion
 | --- | --- |
 | **USB de MAJIX** | En `MAJIXProjects`, dentro de la partición `MAJIX_DATA` del propio USB de arranque. |
 | **Dispositivo conectado** | En otra memoria o unidad extraíble escribible que selecciones. Pulsa **Actualizar unidades** después de conectarla. |
-
-## Actualizaciones con APT
-
-La [guía de actualización APT](docs/apt-nativo.md) describe los comandos, los canales en preparación y el alcance de las actualizaciones en un USB persistente.
 
 ## Qué ocurre al reiniciar
 

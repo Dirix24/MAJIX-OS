@@ -15,7 +15,7 @@ La ISO desde la que arranca el firmware debe incluir el menú actualizado de GRU
 ## Terminal y compatibilidad
 
 Usa `majix-update status` para ver la compilación, el kernel y la persistencia.
-`majix-update check --image` consulta imágenes completas. Los comandos `check`, `refresh` y `apply` conservan su función para el canal de paquetes MAJIX firmado.
+`majix-update`, `majix-update check` y `majix-update check --image` consultan la imagen completa. Los paquetes de Debian y los perfiles tecnológicos siguen usando APT con los repositorios y las claves de Debian.
 
 Para preparar un ZIP oficial que ya hayas descargado, ejecuta `majix-update upgrade ARTEFACTO.zip MONTAJE --slot A` como usuario con permiso de escritura en la partición de actualizaciones. El comando requiere una ranura libre y comprueba el SHA-256 antes de preparar la imagen.
 

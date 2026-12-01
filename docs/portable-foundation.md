@@ -25,31 +25,19 @@ Se conserva OverlayFS durante esta fase. Antes de cambiar de arquitectura se nec
 
 La creación de un USB cifrado desde cero y la instalación en microSD con Johnny siguen pendientes. Los lectores internos dependen del firmware del ordenador y de cómo Debian Live clasifique el medio.
 
-## Actualizar las aplicaciones MAJIX
+## Continuidad de las actualizaciones
 
-El paquete `majix-desktop` contiene Studio, Control Center, los comandos `majix-storage`, `majix-tools` y `majix-update`, el inicio de sesión de Studio y los recursos del escritorio. Se instala durante la compilación de la ISO. La alfa anterior instala binarios en `/usr/local/bin` que pueden ocultar los del paquete. El nuevo flujo se debe validar en una imagen compilada con el paquete de origen y un medio de prueba antes de migrar una instalación antigua.
+MAJIX OS detecta imágenes completas al iniciar sesión y cada dos horas. También puedes buscar una compilación desde Control Center o con `majix-update check`. Para preparar una imagen en una ranura UEFI existente y volver a la imagen anterior, consulta la [guía de actualización por ISO](actualizacion-usb.md). APT sigue instalando paquetes de Debian y las dependencias de los perfiles tecnológicos con su configuración oficial.
 
-### Preparar la firma y el canal
+El DEB `majix-desktop` se sigue generando como parte de la ISO. El instalador de la imagen lo usa para registrar sus archivos con dpkg. La rama `backup/apt-native` conserva la última implementación histórica del repositorio APT propio.
 
-1. En GitHub crea los entornos `majix-developer`, `majix-beta` y `majix-stable`. Restringe las ramas y etiquetas aptas para publicación. Activa aprobación obligatoria en los canales que deban promocionarse tras CI.
-2. En cada entorno configura `MAJIX_APT_SIGNING_KEY` con la clave exclusiva de firma exportada para el trabajador de CI y `MAJIX_APT_SIGNING_FINGERPRINT` con su huella completa. Mantén una copia de custodia y el material de revocación fuera de GitHub.
-3. Una vez revisada la compilación y validadas sus pruebas, ejecuta `MAJIX desktop packages` en la referencia correspondiente y asigna una versión creciente de paquete. Ejemplos de prepublicación y versión final son `0.1.1~dev1`, `0.1.1~beta1` y `0.1.1`.
-4. Descarga el artefacto. Comprueba `InRelease` con una copia de la clave pública distribuida por un canal confiable. Publica juntos `archive/dists/` y `archive/pool/` en el servidor HTTPS, con los DEB primero y los metadatos firmados al final o mediante promoción atómica del directorio. Conserva los DEB previos para recuperación. Los índices caducan a los 14 días y hay que renovarlos incluso si el contenido sigue igual.
+### Retirar la configuración experimental
 
-### Configurar el sistema Live
+Si activaste el canal en una instalación anterior, deshabilita primero `majix-apt-refresh.timer` con `sudo systemctl mask --now majix-apt-refresh.timer`. En imágenes que configuraban la fuente al arrancar, retira o enmascara también `/usr/lib/tmpfiles.d/majix-apt-source.conf` antes de quitar la fuente. En una instalación con systemd, puedes enmascarar esa regla con `sudo ln -s /dev/null /etc/tmpfiles.d/majix-apt-source.conf` si esa ruta no existe.
 
-Verifica fuera de banda la huella de la clave pública y colócala en `/etc/apt/keyrings/majix-archive.gpg` con permisos de lectura para APT. Crea `/etc/apt/sources.list.d/majix.sources` usando la URL real del repositorio y una suite:
+Revisa el contenido de `/etc/apt/sources.list.d/majix.sources` y retíralo si corresponde al archivo MAJIX retirado. Si instalaste `majix-keyring`, puedes retirarlo con `sudo apt-get remove majix-keyring`. Borra solo las copias manuales de la clave pública MAJIX que ya no uses, por ejemplo `/etc/apt/keyrings/majix-archive.gpg`. Conserva las fuentes y las claves oficiales de Debian. En una sesión Live, comprueba que la persistencia está activa antes de realizar esta limpieza.
 
-```text
-Types: deb
-URIs: https://apt.example.invalid/majix/
-Suites: developer
-Components: main
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/majix-archive.gpg
-```
-
-Ejecuta `majix-update refresh`, `majix-update check` y, después de revisar la versión, `majix-update apply`. APT valida la firma del índice y el hash del paquete. Las actualizaciones ordinarias de Debian conservan su flujo APT independiente. Los tres canales se preparan como artefactos de CI. El alojamiento, las publicaciones GitHub Releases, la detección periódica y la actualización integral del medio quedan pendientes.
+En MX Linux, elimina `$HOME/.local/bin/majix-publish` si lo instalaste. En GitHub, retira las variables `MAJIX_APT_PUBLISH` y `MAJIX_APT_SIGNING_FINGERPRINT` y los secretos `MAJIX_APT_SIGNING_KEY` y `MAJIX_APT_PAGES_TOKEN` donde los hayas configurado. Si creaste un token de acceso personal exclusivamente para este flujo, revócalo desde tu cuenta de GitHub. Conserva GitHub Pages para la web de MAJIX, las credenciales de firma de ISO si se usan, tu SSH y tu llavero personal GPG.
 
 ## Recuperación
 
@@ -62,9 +50,8 @@ Ejecuta `majix-update refresh`, `majix-update check` y, después de revisar la v
 | Comprobación | Alcance |
 | --- | --- |
 | `sh tests/check-storage.sh` | Casos sintéticos para persistencia completa, parcial, temporal, ausente y en solo lectura. |
-| `sh tests/check-apt-archive.sh` | Clave efímera, descarga auténtica por APT y rechazo de un DEB y metadatos alterados. |
 | Studio y Control Center | Prueba Qt fuera de pantalla. Creación de proyecto y copia mediante hilo de trabajo con destino simulado. |
-| Flujo Live | Genera la ISO, inspecciona entradas BIOS/UEFI, verifica los recursos Plymouth y arranca el kernel en QEMU. Incluye una prueba nueva de dos arranques con un disco USB virtual que comprueba archivo, configuración, paquete, usuario y hash de contraseña. Aún pendiente de ejecución para esta rama. |
+| Flujo Live | Genera la ISO, inspecciona entradas BIOS/UEFI, verifica los recursos Plymouth y arranca el kernel en QEMU. Incluye una prueba de dos arranques con un disco USB virtual que comprueba archivo, configuración, paquete, usuario y hash de contraseña. |
 | Hardware físico | Pendientes USB y microSD, cifrado, arranque completo UEFI, GPU, autenticación gráfica y mediciones representativas de arranque, memoria y escrituras. |
 
 [Debian Live](https://manpages.debian.org/trixie/live-boot-doc/live-boot.7.en.html) · [APT Secure](https://manpages.debian.org/trixie/apt/apt-secure.8.en.html) · [ZRAM en Debian 13](https://manpages.debian.org/trixie/systemd-zram-generator/zram-generator.conf.5.en.html)
