@@ -72,6 +72,7 @@ sync
 """
 
 APT_VERIFY = """
+systemctl stop majix-apt-refresh.timer majix-apt-refresh.service
 test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
 fixture=$(find /run/live/persistence /run/live/overlay -maxdepth 2 -name qa-apt -type d 2>/dev/null | head -1)
 test -n "$fixture"
