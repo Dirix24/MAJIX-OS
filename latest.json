@@ -1,17 +1,37 @@
 {
   "schema": 1,
-  "commit": "59c4a0bf3d40cd9da22fe544092c538cf0636582",
-  "run_id": 46736255347,
-  "run_number": 35,
-  "version": "0.1.0~alpha.35",
+  "commit": "e00d01207247319b05963d550bfa1e1bbee8ecd8",
+  "run_id": 46748498346,
+  "run_number": 41,
+  "version": "0.1.0~alpha.41",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-12-01T20:38:10Z",
-  "download_size": 2684902427,
-  "artifact_id": 15536627945,
-  "digest": "sha256:32e1a5c54f967fab971af925e088afc8d86b9796c8bb488eaba89ec7d73fecf5",
-  "expires_at": "2027-03-01T20:18:41Z",
+  "published_at": "2026-12-01T21:42:38Z",
+  "download_size": 2684902727,
+  "artifact_id": 15541589949,
+  "digest": "sha256:6df57536d9ca8e0b6ff165d93c6289d601ee7661d4c2628c91fbb35c7ce53e52",
+  "expires_at": "2027-03-01T21:24:34Z",
   "history": [
+    [
+      "e00d01207247319b05963d550bfa1e1bbee8ecd8",
+      "Merge pull request #1 from Dirix24/restore/iso-updates"
+    ],
+    [
+      "73a6bb55c4af4edfeef637caad2911d8ec9c6ef4",
+      "Publicar actualizaciones APT firmadas localmente con majix-publish"
+    ],
+    [
+      "198b181736d90c68ce6e366ef4b36f134354c16f",
+      "Revocar subclave de firma comprometida"
+    ],
+    [
+      "1d280211fd8905dffc5c093385c3bc76e04ced33",
+      "Configurar la fuente APT al arrancar Alpha y desbloquear QEMU"
+    ],
+    [
+      "0ef8d5c615e397eeeb1fc4c427c1f3bf3abc85cc",
+      "Añadir clave publica oficial de MAJIX APT"
+    ],
     [
       "59c4a0bf3d40cd9da22fe544092c538cf0636582",
       "Exigir QEMU y verificar la publicación APT en Pages"
