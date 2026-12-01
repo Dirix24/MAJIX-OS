@@ -1,17 +1,21 @@
 {
   "schema": 1,
-  "commit": "f20f28949495b2dc6462a88ee33af28909389ad2",
-  "run_id": 46520632985,
-  "run_number": 32,
-  "version": "0.1.0~alpha.32",
+  "commit": "aadd112709b3e219d8b827b36e518d0766c2e749",
+  "run_id": 46729483859,
+  "run_number": 33,
+  "version": "0.1.0~alpha.33",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-11-30T22:03:07Z",
-  "download_size": 2684899965,
-  "artifact_id": 15426818595,
-  "digest": "sha256:8df5461cc97c50c99fb4b0f4f475a5eb8f75f71f74fbf984063d4e8850aeb448",
-  "expires_at": "2027-02-28T21:48:48Z",
+  "published_at": "2026-12-01T20:01:30Z",
+  "download_size": 2684902597,
+  "artifact_id": 15533587244,
+  "digest": "sha256:b08f10773483cb02c9e2018030e29eeed3df3c418a0f01d450b65c43c0cf2656",
+  "expires_at": "2027-03-01T19:43:12Z",
   "history": [
+    [
+      "aadd112709b3e219d8b827b36e518d0766c2e749",
+      "Preparar publicación numerada y firmada de imágenes MAJIX"
+    ],
     [
       "f20f28949495b2dc6462a88ee33af28909389ad2",
       "Mostrar el emblema ASCII a color en Fastfetch"
