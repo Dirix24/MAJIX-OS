@@ -10,18 +10,11 @@ Desde Konsole o desde **Actualizar paquetes con APT en Konsole** en Control Cent
 
 ## Publicación
 
-`apt-developer.yml` prepara el canal `developer` en la rama `gh-pages`, bajo `apt/`. Usa el último commit publicado para decidir si debe regenerar `majix-desktop` o `majix-keyring`. Las versiones nuevas usan el número del flujo. La publicación conserva paquetes e índices históricos por hash. Renueva la validez de los índices semanalmente y publica las novedades como archivos de texto en `apt/changes/`.
+GitHub Actions compila `majix-desktop` y `majix-keyring` y guarda los DEB en `majix-apt-verified` después de que QEMU termine correctamente. La prueba instala exactamente el DEB de escritorio del artefacto y comprueba su persistencia. El flujo automático que recibía la clave privada queda retirado.
 
-La publicación exige que la compilación Live y la prueba QEMU de actualización y persistencia hayan terminado correctamente para el mismo commit de `main`. El flujo se inicia cuando termina la compilación Live. Las ejecuciones manuales y programadas comprueban esa misma condición para su commit antes de publicar.
+En MX Linux, instala `gh`, `apt-utils`, `git`, `openssh-client`, `curl`, `gnupg`, `dpkg` y `python3`. Autentica GitHub CLI mediante `gh auth login`, comprueba el acceso SSH a GitHub y ejecuta `majix-publish` sin sudo. Puedes indicar un ID de ejecución. La clave primaria de firma debe estar disponible en GnuPG local. El comando usa GitHub CLI para el artefacto, SSH para subir `gh-pages`, y la clave pública de `main` para comprobar los índices. Conserva los DEB anteriores y espera a que Pages sirva el índice firmado. Configura Pages para publicar desde la raíz de `gh-pages`.
 
-Para activar el canal, el propietario del repositorio debe:
-
-1. Añadir a `main` únicamente la clave **pública** verificada en `packaging/majix-archive-keyring.gpg`. Exporta la clave pública desde la copia de confianza con `gpg --export HUELLA > packaging/majix-archive-keyring.gpg` y verifica la huella antes de incorporar el archivo.
-2. En **Settings → Environments → majix-developer**, definir las variables `MAJIX_APT_PUBLISH=true` y `MAJIX_APT_SIGNING_FINGERPRINT` con los 40 caracteres de la huella en mayúsculas. Añadir el secreto `MAJIX_APT_SIGNING_KEY` con la clave de firma que puede usar CI y el secreto `MAJIX_APT_PAGES_TOKEN` con un token restringido a este repositorio y permiso **Contents: Read and write**. Permitir la ejecución desde `main`. Introducir ambos secretos directamente en GitHub.
-3. En **Settings → Pages**, seleccionar **Deploy from a branch**, `gh-pages` y `/ (root)`. El token de publicación debe poder actualizar `gh-pages` y activar el despliegue. Si la rama tiene protecciones, conserva las reglas y habilita la identidad de publicación según la política del repositorio.
-4. Tras superar QEMU, revisar que la publicación verifica los bytes y la firma de `https://dirix24.github.io/MAJIX-OS/apt/dists/developer/InRelease` contra la clave pública del repositorio. El flujo reintenta la consulta mientras se despliega Pages.
-
-Las ISO Alpha configuran `developer` cuando se compilan con la clave pública aprobada. Las instalaciones anteriores necesitan provisionar una vez la clave pública verificada y una fuente Deb822 con `Suites: developer` y `Signed-By: /usr/share/keyrings/majix-archive-keyring.gpg`. La actualización de `majix-desktop` incorpora el temporizador. Para inspeccionarlo, usa `systemctl list-timers majix-apt-refresh.timer` y `journalctl -u majix-apt-refresh.service`. `testing` y `stable` pueden prepararse como artefactos firmados mediante el flujo manual.
+Las ISO Alpha configuran `developer` al arrancar si llevan la clave pública. Las instalaciones anteriores necesitan provisionar una vez la clave pública verificada y una fuente Deb822 con `Suites: developer` y `Signed-By: /usr/share/keyrings/majix-archive-keyring.gpg`. La actualización de `majix-desktop` incorpora el temporizador. Para inspeccionarlo, usa `systemctl list-timers majix-apt-refresh.timer` y `journalctl -u majix-apt-refresh.service`.
 
 ## USB y recuperación
 

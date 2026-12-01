@@ -116,14 +116,39 @@ jobs:
           done
           tail -100 boot.log
           exit 1
+      - name: Build APT packages for local signing
+        id: apt_debs
+        run: |
+          key=packaging/majix-archive-keyring.gpg
+          if [[ ! -s "$key" ]]; then exit 0; fi
+          version="0.1.2~dev.$GITHUB_RUN_NUMBER"
+          directory="$RUNNER_TEMP/majix-apt-verified"
+          sh packaging/build-components.sh "$directory" "$version"
+          sh packaging/build-keyring.sh "$directory" "$version" "$key"
+          cd "$directory"
+          printf '%s\n' "$GITHUB_SHA" > source.commit
+          sha256sum -- *.deb source.commit > SHA256SUMS
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Verify persistence and signed APT update across two QEMU boots
+        env:
+          APT_VERSION: ${{ steps.apt_debs.outputs.version }}
         working-directory: ${{ runner.temp }}/majix
         run: |
+          args=()
+          if [[ -n "$APT_VERSION" ]]; then
+            args=("$RUNNER_TEMP/majix-apt-verified/majix-desktop_${APT_VERSION}_all.deb" "$APT_VERSION")
+          fi
           python3 "$GITHUB_WORKSPACE/tests/check-persistence-qemu.py" \
-            majix-os-0.1-alpha-amd64.iso boot/vmlinuz-* boot/initrd.img-*
+            majix-os-0.1-alpha-amd64.iso boot/vmlinuz-* boot/initrd.img-* "${args[@]}"
       - name: Check the MAJIX logo during boot in QEMU
         id: boot_logo
         run: python3 tests/check-boot-logo.py "$RUNNER_TEMP/majix/majix-os-0.1-alpha-amd64.iso" "$RUNNER_TEMP/majix/boot-logo.ppm"
+      - uses: actions/upload-artifact@v4
+        if: steps.apt_debs.outputs.version != ''
+        with:
+          name: majix-apt-verified
+          path: ${{ runner.temp }}/majix-apt-verified/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         id: artifact
         if: ${{ !cancelled() }}

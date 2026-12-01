@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import selectors
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -92,7 +93,7 @@ test "$(dpkg-query -W -f='${Version}' majix-desktop)" = '0.1.2~ci1'
 """
 
 
-def apt_fixture(destination):
+def apt_fixture(destination, package, version):
     repository = Path(__file__).resolve().parents[1]
     destination.mkdir()
     destination.chmod(0o755)
@@ -110,10 +111,13 @@ def apt_fixture(destination):
             with (destination / "ci-keyring.gpg").open("wb") as file:
                 subprocess.run(["gpg", "--batch", "--export", fingerprint], env=env, stdout=file, check=True)
             archive = destination / "archive"
-            subprocess.run(
-                [str(repository / "packaging/build-components.sh"), str(archive / "pool/main"), "0.1.2~ci1"],
-                check=True,
-            )
+            pool = archive / "pool/main"
+            if package:
+                pool.mkdir(parents=True)
+                shutil.copyfile(package, pool / f"majix-desktop_{version}_all.deb")
+            else:
+                subprocess.run([str(repository / "packaging/build-components.sh"), str(pool), version],
+                               check=True)
             subprocess.run(
                 [str(repository / "packaging/sign-archive.sh"), str(archive), "developer", fingerprint],
                 env=env, check=True,
@@ -170,19 +174,20 @@ def boot(iso, kernel, initrd, usb, script, *, require_shutdown=True):
                 vm.kill()
 
 
-def main(iso, kernel, initrd):
+def main(iso, kernel, initrd, package=None, version="0.1.2~ci1"):
     with tempfile.TemporaryDirectory(prefix="majix-persistence-") as directory:
         path = Path(directory)
         root = path / "filesystem"
         root.mkdir()
         (root / "persistence.conf").write_text("/ union\n")
-        apt_fixture(root / "qa-apt")
+        apt_fixture(root / "qa-apt", package, version)
         disk = path / "data.img"
         with disk.open("wb") as image:
             image.truncate(512 * 1024**2)
         subprocess.run(["mke2fs", "-q", "-t", "ext4", "-L", "MAJIX_DATA", "-d", root, disk], check=True)
-        boot(iso, kernel, initrd, disk, WRITE + APT_WRITE)
-        boot(iso, kernel, initrd, disk, VERIFY + APT_VERIFY, require_shutdown=False)
+        boot(iso, kernel, initrd, disk, WRITE + APT_WRITE.replace("0.1.2~ci1", version))
+        boot(iso, kernel, initrd, disk, VERIFY + APT_VERIFY.replace("0.1.2~ci1", version),
+             require_shutdown=False)
 
 
 if __name__ == "__main__":

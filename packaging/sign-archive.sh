@@ -7,6 +7,13 @@ key=${3:?Indica la huella completa de la clave GPG}
 case "$channel" in developer|beta|testing|stable) ;; *) exit 2 ;; esac
 case "$key" in *[!0-9A-Fa-f]*) exit 2 ;; esac
 test "${#key}" -eq 40 || test "${#key}" -eq 64
+selector=$key
+case "${4:-}" in
+    '') ;;
+    primary) selector="$key!" ;;
+    *) exit 2 ;;
+esac
+
 
 cd "$archive"
 set -- pool/main/*.deb
@@ -44,6 +51,6 @@ for file in "$index/Packages" "$index/Packages.gz"; do
     done
 done
 printf 'Valid-Until: %s\n' "$(date -Ru -d '+14 days')" >> "$release"
-gpg --batch --local-user "$key" --digest-algo SHA256 --clearsign \
+gpg --batch --local-user "$selector" --digest-algo SHA256 --clearsign \
     --output "dists/$channel/InRelease" "$release"
 mv -- "$release" "dists/$channel/Release"

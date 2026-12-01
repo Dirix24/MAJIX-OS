@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Publish checked developer packages using the archive key in local GnuPG.
+set -euo pipefail
+
+repo=Dirix24/MAJIX-OS
+fingerprint=422E60E39221F34E96CCE7562BD2D3A933CA8BD9
+artifact=majix-apt-verified
+url=https://dirix24.github.io/MAJIX-OS/apt/dists/developer/InRelease
+fail() { printf 'MAJIX Publish: %s\n' "$*" >&2; exit 1; }
+
+if [[ ${1:-} == --help ]]; then
+    printf '%s\n' 'Uso: majix-publish [ID_DE_EJECUCIÓN]' \
+        'Sin ID, utiliza la última ejecución correcta de MAJIX OS Live AMD64 en main.' \
+        'Requiere GitHub CLI autenticado para descargar. El envío a gh-pages utiliza SSH.'
+    exit 0
+fi
+[[ $# -le 1 ]] || fail 'Uso: majix-publish [ID_DE_EJECUCIÓN]'
+for command in gh git gpg gpgv apt-ftparchive dpkg-deb dpkg curl sha256sum python3; do
+    command -v "$command" >/dev/null || fail "Falta $command."
+done
+gh auth status --hostname github.com >/dev/null 2>&1 || fail 'Autentícate con gh auth login para descargar los artefactos.'
+if [[ -t 0 ]]; then
+    export GPG_TTY
+    GPG_TTY=$(tty)
+fi
+gpg --list-secret-keys "$fingerprint" >/dev/null 2>&1 || fail 'La clave oficial no está disponible en GnuPG local.'
+run=${1:-}
+if [[ -z "$run" ]]; then
+    run=$(gh run list --repo "$repo" --workflow live.yml --branch main --status success \
+        --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+fi
+[[ "$run" =~ ^[0-9]+$ ]] || fail 'No se encontró una ejecución válida.'
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+base="repos/$repo/actions"
+gh api "$base/runs/$run" > "$work/run.json"
+gh api "$base/runs/$run/jobs" > "$work/jobs.json"
+read -r commit number < <(python3 - "$work" "$repo" <<'PY'
+import json
+from pathlib import Path
+import re
+import sys
+
+work, repo = Path(sys.argv[1]), sys.argv[2]
+run = json.loads((work / "run.json").read_text())
+jobs = json.loads((work / "jobs.json").read_text())["jobs"]
+if (run["path"] != ".github/workflows/live.yml" or run["head_branch"] != "main"
+    or run["head_repository"]["full_name"] != repo or run["conclusion"] != "success"
+    or not re.fullmatch(r"[a-f0-9]{40}", run["head_sha"])
+    or not any(job["name"] == "build" and job["conclusion"] == "success"
+               and any(step["name"] == "Verify persistence and signed APT update across two QEMU boots"
+                       and step["conclusion"] == "success" for step in job["steps"])
+               for job in jobs)):
+    sys.exit("La ejecución no pasó la prueba QEMU de actualización y persistencia de main.")
+print(run["head_sha"], int(run["run_number"]))
+PY
+) || fail 'No se pudo validar la ejecución.'
+printf 'Descargando los DEB de la ejecución %s…\n' "$run"
+gh run download "$run" --repo "$repo" --name "$artifact" --dir "$work/debs"
+(
+    cd "$work/debs"
+    [[ $(cat source.commit) == "$commit" ]]
+    sha256sum --strict --check SHA256SUMS
+)
+version="0.1.2~dev.$number"
+for package in majix-desktop majix-keyring; do
+    deb="$work/debs/${package}_${version}_all.deb"
+    [[ $(dpkg-deb -f "$deb" Package) == "$package" &&
+       $(dpkg-deb -f "$deb" Version) == "$version" &&
+       $(dpkg-deb -f "$deb" Architecture) == all ]] || fail "Metadatos inesperados: $package."
+done
+
+printf 'Obteniendo main y gh-pages por SSH…\n'
+git clone --branch gh-pages --single-branch "git@github.com:$repo.git" "$work/pages"
+git -C "$work/pages" fetch origin refs/heads/main
+main=$(git -C "$work/pages" rev-parse FETCH_HEAD)
+git -C "$work/pages" merge-base --is-ancestor "$commit" "$main" || fail 'El commit probado ya no pertenece a main.'
+git -C "$work/pages" show "$main:packaging/majix-archive-keyring.gpg" > "$work/trusted.gpg"
+git -C "$work/pages" show "$commit:packaging/majix-archive-keyring.gpg" > "$work/ci-keyring.gpg"
+cmp -s "$work/trusted.gpg" "$work/ci-keyring.gpg" || fail 'La clave pública cambió desde la compilación. Utiliza una ejecución posterior.'
+dpkg-deb --fsys-tarfile "$work/debs/majix-keyring_${version}_all.deb" |
+    tar -xO ./usr/share/keyrings/majix-archive-keyring.gpg > "$work/package-keyring.gpg"
+cmp -s "$work/trusted.gpg" "$work/package-keyring.gpg" || fail 'El DEB contiene una clave distinta de la de main.'
+git -C "$work/pages" show "$main:packaging/sign-archive.sh" > "$work/sign.sh"
+
+archive="$work/pages/apt"
+mkdir -p "$archive/pool/main" "$archive/changes"
+marker="$archive/developer-commit"
+previous=
+if [[ -f "$marker" ]]; then
+    previous=$(cat "$marker")
+    [[ "$previous" =~ ^[a-f0-9]{40}$ ]] &&
+        git -C "$work/pages" merge-base --is-ancestor "$previous" "$commit" ||
+        fail 'La ejecución es anterior a lo ya publicado.'
+fi
+for package in majix-desktop majix-keyring; do
+    name="${package}_${version}_all.deb"
+    target="$archive/pool/main/$name"
+    for old in "$archive/pool/main/${package}_"*.deb; do
+        [[ -f "$old" ]] || continue
+        dpkg --compare-versions "$version" ge "$(dpkg-deb -f "$old" Version)" ||
+            fail "Existe una versión posterior de $package."
+    done
+    if [[ -e "$target" ]]; then
+        cmp -s "$target" "$work/debs/$name" || fail "Ya existe $name con contenido diferente."
+    else
+        cp -- "$work/debs/$name" "$target"
+    fi
+done
+printf '%s\n' "$commit" > "$marker"
+if [[ -n "$previous" && "$previous" != "$commit" ]]; then
+    git -C "$work/pages" log --format='%h %s' "$previous..$commit" > "$archive/changes/$version.txt"
+elif [[ ! -e "$archive/changes/$version.txt" ]]; then
+    git -C "$work/pages" log -1 --format='%h %s' "$commit" > "$archive/changes/$version.txt"
+fi
+printf 'Firmando índices con la clave primaria local %s…\n' "$fingerprint"
+sh "$work/sign.sh" "$archive" developer "$fingerprint" primary
+index="$archive/dists/developer/InRelease"
+gpgv --keyring "$work/trusted.gpg" "$index"
+git -C "$work/pages" add -- apt
+if ! git -C "$work/pages" diff --cached --quiet; then
+    git -C "$work/pages" -c user.name='MAJIX Publish' \
+        -c user.email='Dirix24@users.noreply.github.com' commit -m "Publicar APT developer $version"
+    printf 'Enviando la publicación a gh-pages por SSH…\n'
+    git -C "$work/pages" push --progress origin HEAD:refs/heads/gh-pages
+fi
+printf 'Esperando que Pages sirva el índice firmado…\n'
+read -r digest _ < <(sha256sum "$index")
+for attempt in {1..30}; do
+    if curl --fail --silent --show-error --max-time 10 "$url?sha256=$digest" -o "$work/InRelease" &&
+        cmp -s "$index" "$work/InRelease"; then
+        gpgv --keyring "$work/trusted.gpg" "$work/InRelease"
+        printf 'Publicado y verificado: %s\n' "$url"
+        exit 0
+    fi
+    printf 'Pages aún no sirve esta versión (%s/30).\n' "$attempt"
+    sleep 10
+done
+fail 'El envío terminó, pero Pages aún no sirve el índice nuevo. Revisa el despliegue de gh-pages.'
