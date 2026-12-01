@@ -138,7 +138,16 @@ cat > config/includes.chroot/etc/sddm.conf.d/50-majix-live.conf <<'SDDM'
 [Autologin]
 User=majix
 Session=plasma.desktop
+Relogin=true
 SDDM
+
+# Offer account setup on first graphical boot with full USB persistence.
+install -D -m 0755 "$source_dir/developer/majix-first-account" "$live/usr/lib/majix/majix-first-account"
+install -D -m 0644 "$source_dir/developer/majix-first-account.service" \
+    "$live/usr/lib/systemd/system/majix-first-account.service"
+mkdir -p "$live/etc/systemd/system/sddm.service.wants"
+ln -s /usr/lib/systemd/system/majix-first-account.service \
+    "$live/etc/systemd/system/sddm.service.wants/majix-first-account.service"
 
 # Install alongside Debian's release metadata to keep package detection intact.
 cat > config/includes.chroot/usr/lib/majix-release <<'RELEASE'

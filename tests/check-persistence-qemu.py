@@ -37,10 +37,18 @@ printf 'Package: majix-ci-fixture\nVersion: 1.0.0\nArchitecture: all\nMaintainer
 echo 'installed' >/tmp/majix-fixture/usr/share/majix/ci-fixture
 dpkg-deb --build /tmp/majix-fixture /tmp/majix-fixture.deb
 dpkg --install /tmp/majix-fixture.deb
+printf 'usuario-ci\\nMAJIX-CI-pass123!\\nMAJIX-CI-pass123!\\n' |
+    script -q -e -c /usr/lib/majix/majix-first-account /dev/null
+test "$(cat /var/lib/majix/first-account)" = usuario-ci
 sync
 """
 VERIFY = f"""
 majix-storage --require-full
+test "$(cat /var/lib/majix/first-account)" = usuario-ci
+id usuario-ci
+test "$(passwd -S usuario-ci | cut -d' ' -f2)" = P
+grep -Fx User=usuario-ci /etc/sddm.conf.d/90-majix-account.conf
+grep -Fx Relogin=true /etc/sddm.conf.d/90-majix-account.conf
 grep -Fx portable-project /home/majix/portable-project
 grep -Fx ColorScheme=BreezeDark /home/majix/.config/kdeglobals
 id majix-ci

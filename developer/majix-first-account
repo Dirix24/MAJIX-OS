@@ -1,0 +1,51 @@
+#!/bin/sh
+set -eu
+
+state=/var/lib/majix/first-account
+[ ! -e "$state" ] || exit 0
+majix-storage --require-full >/dev/null 2>&1 || exit 0
+getent passwd majix >/dev/null || exit 0
+
+if command -v plymouth >/dev/null 2>&1; then plymouth quit 2>/dev/null || true; fi
+printf '\n%s\n' 'MAJIX OS — configura tu cuenta para este USB' \
+    'Escribe un nombre de usuario o pulsa Intro para seguir con la cuenta temporal.'
+printf 'Nombre de usuario: '
+IFS= read -r account || exit 0
+[ -n "$account" ] || exit 0
+case "$account" in
+    [a-z]*) ;;
+    *) printf '%s\n' 'El nombre debe empezar por una letra minúscula.'; exit 0 ;;
+esac
+case "$account" in
+    *[!a-z0-9_-]*) printf '%s\n' 'Usa letras minúsculas, números, guion o guion bajo.'; exit 0 ;;
+esac
+if [ "${#account}" -gt 32 ] || getent passwd "$account" >/dev/null; then
+    printf '%s\n' 'Ese nombre no está disponible. Puedes intentarlo al volver a arrancar.'
+    exit 0
+fi
+
+created=false
+cleanup() {
+    if "$created"; then userdel --remove "$account"; fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+useradd --create-home --shell /bin/bash "$account"
+created=true
+if ! passwd "$account"; then
+    printf '%s\n' 'La cuenta no se activó. Puedes volver a intentarlo al arrancar.'
+    exit 0
+fi
+default_group=$(id -gn majix)
+groups=$(id -Gn majix | tr ' ' '\n' | awk -v primary="$default_group" '
+    $0 != primary { printf "%s%s", separator, $0; separator="," }')
+if [ -n "$groups" ]; then usermod -a -G "$groups" "$account"; fi
+
+mkdir -p /var/lib/majix /etc/sddm.conf.d
+config=$(mktemp /etc/sddm.conf.d/90-majix-account.XXXXXX)
+printf '[Autologin]\nUser=%s\nSession=plasma.desktop\nRelogin=true\n' "$account" > "$config"
+chmod 0644 "$config"
+mv -- "$config" /etc/sddm.conf.d/90-majix-account.conf
+printf '%s\n' "$account" > "$state"
+created=false
+printf '%s\n' 'Cuenta guardada en el USB.'

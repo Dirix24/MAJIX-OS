@@ -77,7 +77,7 @@ Abre **MAJIX Studio** desde el lanzador. Escribe un nombre de carpeta, seleccion
 - **Sesión temporal.** Los cambios del sistema se descartan al reiniciar. Los archivos que hayas guardado explícitamente en `MAJIXProjects` o en otra unidad escribible se conservan.
 - **ISO sin volumen persistente.** La sesión usa almacenamiento temporal. Plasma muestra una advertencia en cada inicio de sesión sin persistencia completa. Consulta el estado con MAJIX Control Center o `majix-storage`.
 
-El USB portátil preparado inicia sesión automáticamente y su partición ext4 funciona sin contraseña. **Los datos de esa partición quedan sin cifrar.** [Guía de almacenamiento](docs/persistencia.md)
+En el primer arranque gráfico con persistencia completa, puedes elegir en la consola un nombre y una contraseña para tu cuenta del USB. Intro omite el paso. Plasma entra automáticamente y vuelve a entrar al cerrar sesión. La partición ext4 funciona sin contraseña propia. **Los datos de esa partición quedan sin cifrar.** [Guía de almacenamiento](docs/persistencia.md)
 
 ## Resultados históricos de la alfa
 
