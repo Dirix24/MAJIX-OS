@@ -1,17 +1,21 @@
 {
   "schema": 1,
-  "commit": "e00d01207247319b05963d550bfa1e1bbee8ecd8",
-  "run_id": 46748498346,
-  "run_number": 41,
-  "version": "0.1.0~alpha.41",
+  "commit": "12fa781fbe191e40d750e85f7a9cc00cd4f978f0",
+  "run_id": 46749691427,
+  "run_number": 42,
+  "version": "0.1.0~alpha.42",
   "channel": "alpha",
   "architecture": "amd64",
-  "published_at": "2026-12-01T21:42:38Z",
-  "download_size": 2684902727,
-  "artifact_id": 15541589949,
-  "digest": "sha256:6df57536d9ca8e0b6ff165d93c6289d601ee7661d4c2628c91fbb35c7ce53e52",
-  "expires_at": "2027-03-01T21:24:34Z",
+  "published_at": "2026-12-01T21:46:19Z",
+  "download_size": 2684900306,
+  "artifact_id": 15542574655,
+  "digest": "sha256:44e63c18e5a267ede68450122bf0759e038310682efd883ce289b6383a255cd1",
+  "expires_at": "2027-03-01T21:30:53Z",
   "history": [
+    [
+      "12fa781fbe191e40d750e85f7a9cc00cd4f978f0",
+      "Evitar la contraseña al volver a la sesión Live de Plasma"
+    ],
     [
       "e00d01207247319b05963d550bfa1e1bbee8ecd8",
       "Merge pull request #1 from Dirix24/restore/iso-updates"
