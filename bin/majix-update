@@ -1,182 +1,38 @@
 #!/bin/sh
 set -eu
 
-fail() { printf '%s\n' "$*" >&2; exit 1; }
-
-source=/etc/apt/sources.list.d/majix.sources
-live=false
-if [ -d /run/live/medium ] || grep -qw 'boot=live' /proc/cmdline; then
-    live=true
-fi
-
-apt_safe() {
-    apt-get -o Acquire::AllowInsecureRepositories=false \
-        -o Acquire::AllowDowngradeToInsecureRepositories=false \
-        -o APT::Get::AllowUnauthenticated=false \
-        -o DPkg::Lock::Timeout=0 "$@"
-}
-
-apt_majix() {
-    apt_safe -o "Dir::Etc::sourcelist=$source" -o Dir::Etc::sourceparts=- \
-        -o APT::Get::List-Cleanup=false "$@"
-}
-
-refresh() {
-    printf '%s\n' 'Sincronizando y verificando los índices con APT…'
-    if "$live"; then
-        [ -r "$source" ] || fail "Configura un canal MAJIX firmado en $source."
-        apt_majix -o APT::Update::Error-Mode=any update
-    else
-        apt_safe -o APT::Update::Error-Mode=any update
-    fi
-}
-
-plan() {
-    if "$live" || [ "$action" = apply ]; then
-        [ -r "$source" ] || fail "Configura un canal MAJIX firmado en $source."
-        keyring_status=$(dpkg-query -W -f='${db:Status-Status}' majix-keyring 2>/dev/null || true)
-        if [ "$keyring_status" = installed ]; then
-            apt_majix --no-remove --only-upgrade "$@" install majix-desktop majix-keyring
-        else
-            apt_majix --no-remove --only-upgrade "$@" install majix-desktop
-        fi
-    else
-        apt_safe --no-remove --with-new-pkgs "$@" upgrade
-    fi
-}
-
-identity() {
-    printf 'MAJIX OS'
-    if [ -r /usr/lib/majix-build-version ]; then
-        printf ' · %s' "$(cat /usr/lib/majix-build-version)"
-    fi
-    printf '\n'
-}
-
-action=${1:-upgrade}
-if [ "$#" -gt 0 ]; then shift; fi
-case "$action" in
+case "${1:-check}" in
     --help|-h)
-        printf '%s\n' 'majix-update [check|upgrade|history|status|repair|refresh]' \
-            'check consulta los índices locales. refresh los sincroniza mediante APT.' \
-            'upgrade sincroniza, muestra el plan y solicita confirmación.' \
-            'check --image y upgrade ZIP MONTAJE --slot A|B conservan la recuperación por imagen.'
+        printf '%s\n' 'majix-update check [--image]   Consultar una ISO más reciente' \
+            'majix-update status            Mostrar compilación, kernel y persistencia' \
+            'majix-update upgrade ZIP MONTAJE --slot A|B' \
+            '                               Preparar una ISO verificada en una ranura libre'
         exit 0 ;;
     check)
-        if [ "$#" -eq 1 ] && [ "$1" = --image ]; then exec majix-build-check; fi
-        if [ "$#" -eq 1 ] && [ "$1" = --notify ]; then
-            if "$live" && [ ! -r "$source" ]; then exit 0; fi
-            plan_output=$(LC_ALL=C plan --simulate)
-            packages=$(printf '%s\n' "$plan_output" | awk '/^Inst / {print $2, $3, $4}')
-            cache=${XDG_CACHE_HOME:-"$HOME/.cache"}/majix
-            marker="$cache/apt-pending"
-            if [ -z "$packages" ]; then
-                rm -f -- "$marker"
-                exit 0
-            fi
-            digest=$(printf '%s\n' "$packages" | sha256sum)
-            if [ -r "$marker" ] && [ "$(cat "$marker")" = "$digest" ]; then exit 0; fi
-            notify-send -a 'MAJIX OS' -i majix-os 'Actualizaciones APT disponibles' \
-                'Abre MAJIX Control Center para revisar e instalar los paquetes.'
-            mkdir -p "$cache"
-            printf '%s\n' "$digest" > "$marker"
-            exit 0
-        fi ;;
-    upgrade)
-        if [ "$#" -gt 0 ]; then exec majix-stage-update "$@"; fi ;;
-    refresh)
-        if [ "$#" -eq 1 ] && [ "$1" = --scheduled ]; then
-            [ "$(id -u)" -eq 0 ] || fail 'La sincronización programada requiere privilegios administrativos.'
-            [ -r "$source" ] || exit 0
-            exec 9>/run/majix-update.lock
-            flock -n 9 || exit 0
-            apt_majix -o APT::Update::Error-Mode=any update
-            exit 0
-        fi ;;
-    status|history|repair|apply) ;;
-    *) fail 'Uso: majix-update --help' ;;
-esac
-[ "$#" -eq 0 ] || fail 'Uso: majix-update --help'
-
-case "$action" in
+        case "$#:${2:-}" in
+            0:|1:|2:--image) exec majix-build-check ;;
+            *) exit 2 ;;
+        esac ;;
     status)
-        identity
-        printf 'Kernel en ejecución: %s\n' "$(uname -r)"
-        df -h / /var/cache/apt/archives /boot
-        if "$live"; then majix-storage; fi
-        dpkg --audit
-        if [ -e /run/reboot-required ]; then printf '%s\n' 'Reinicio solicitado por un paquete.'; fi
-        ;;
-    history)
-        found=false
-        for log in /var/log/apt/history.log*; do
-            [ -r "$log" ] || continue
-            found=true
-            printf '\n%s\n' "$log"
-            case "$log" in *.gz) gzip -cd -- "$log" ;; *) cat -- "$log" ;; esac
-        done
-        "$found" || printf '%s\n' 'No hay registros APT disponibles.'
-        ;;
-    check)
-        identity
-        if "$live"; then
-            printf '%s\n' 'En Live, APT actualiza solo los paquetes compatibles de MAJIX. El kernel, initramfs y GRUB se cargan desde el medio de arranque.'
+        test "$#" -eq 1 || exit 2
+        if test -r /usr/lib/majix-build-version; then
+            printf 'Compilación: %s\n' "$(cat /usr/lib/majix-build-version)"
         fi
-        printf '%s\n' 'Paquetes según los índices locales de APT:'
-        plan --simulate
-        ;;
-    upgrade|apply|repair|refresh)
-        if "$live" && [ "$action" != refresh ]; then majix-storage --require-full; fi
-        if [ "$(id -u)" -ne 0 ]; then
-            [ -t 0 ] || fail 'Abre una terminal interactiva o ejecuta el comando con privilegios administrativos.'
-            exec sudo -- /usr/bin/majix-update "$action"
+        if test -r /usr/lib/majix-build; then
+            printf 'Commit: %s\n' "$(cat /usr/lib/majix-build)"
         fi
-        [ -t 0 ] || fail 'Usa una terminal interactiva para revisar y confirmar la operación.'
-        # Serialize this tool across users. APT and dpkg also enforce their own locks.
-        exec 9>/run/majix-update.lock
-        flock -n 9 || fail 'Hay otra operación de MAJIX Update en curso.'
-        identity
-        case "$action" in
-            refresh) refresh ;;
-            repair)
-                dpkg --audit
-                if "$live"; then
-                    fail 'En Live, realiza el diagnóstico desde una copia de MAJIX_DATA. La reparación general podría configurar paquetes de arranque pendientes.'
-                fi
-                printf '¿Configurar los paquetes pendientes y comprobar las dependencias? [s/N] '
-                read -r answer
-                case "$answer" in s|S) ;; *) exit 0 ;; esac
-                dpkg --configure -a
-                apt_safe --no-remove -o APT::Get::Assume-Yes=false --fix-broken install
-                ;;
-            upgrade|apply)
-                audit=$(dpkg --audit)
-                if [ -n "$audit" ]; then
-                    printf '%s\n' "$audit" >&2
-                    fail 'Hay paquetes pendientes de reparar. Ejecuta majix-update repair.'
-                fi
-                if "$live"; then
-                    printf '%s\n' 'En Live, APT actualiza solo los paquetes compatibles de MAJIX. El kernel, initramfs y GRUB se cargan desde el medio de arranque.'
-                fi
-                if [ "$action" = upgrade ]; then refresh; fi
-                df -h / /var/cache/apt/archives /boot
-                # APT checks archive space. dpkg needs writable root and boot
-                # filesystems for package data and maintainer scripts.
-                for path in / /var/cache/apt/archives /boot; do
-                    options=$(findmnt --noheadings --first-only --target "$path" --output VFS-OPTIONS)
-                    case ",$options," in
-                        *,rw,*) ;;
-                        *) fail "El sistema de archivos de $path está en solo lectura." ;;
-                    esac
-                done
-                plan --simulate
-                printf '¿Aplicar el plan de actualización? [s/N] '
-                read -r answer
-                case "$answer" in s|S) ;; *) exit 0 ;; esac
-                plan -o APT::Get::Assume-Yes=false -o Dpkg::Progress-Fancy=true
-                printf '%s\n' 'APT terminó correctamente. Consulta majix-update history para ver el detalle.'
-                if [ -e /run/reboot-required ]; then printf '%s\n' 'Reinicio solicitado por un paquete.'; fi
-                ;;
-        esac
+        printf 'Kernel: %s\n' "$(uname -r)"
+        exec majix-storage
         ;;
+    upgrade)
+        shift
+        if test "$#" -eq 0; then
+            printf '%s\n' 'Descarga el ZIP oficial y ejecuta majix-update upgrade ZIP MONTAJE --slot A|B.' >&2
+            exit 2
+        fi
+        exec majix-stage-update "$@"
+        ;;
+    *)
+        printf '%s\n' 'Uso: majix-update --help' >&2
+        exit 2 ;;
 esac

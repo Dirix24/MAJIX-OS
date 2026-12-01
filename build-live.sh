@@ -208,29 +208,10 @@ live=config/includes.chroot
 install -D -m 0644 "$source_dir/developer/kcm-about-distrorc" "$live/etc/xdg/kcm-about-distrorc"
 mkdir -p "$live/usr/share/majix/build"
 "$source_dir/packaging/build-components.sh" "$live/usr/share/majix/build" "${MAJIX_COMPONENT_VERSION:-0.1.0~alpha6}"
-# This key must be reviewed and committed through an independent trust path.
-keyring="$source_dir/packaging/majix-archive-keyring.gpg"
-if [ -s "$keyring" ]; then
-    sh "$source_dir/packaging/build-keyring.sh" "$live/usr/share/majix/build" 1 "$keyring"
-    # Enable the source at boot. live-build must be able to build and test
-    # the first signed release before that archive exists on Pages.
-    mkdir -p "$live/usr/share/majix" "$live/usr/lib/tmpfiles.d"
-    cat > "$live/usr/share/majix/developer.sources" <<'SOURCE'
-Types: deb
-URIs: https://dirix24.github.io/MAJIX-OS/apt/
-Suites: developer
-Components: main
-Architectures: amd64
-Signed-By: /usr/share/keyrings/majix-archive-keyring.gpg
-SOURCE
-    printf '%s\n' 'C /etc/apt/sources.list.d/majix.sources - - - - /usr/share/majix/developer.sources' \
-        > "$live/usr/lib/tmpfiles.d/majix-apt-source.conf"
-fi
-
 cat > config/hooks/live/8990-majix-components.hook.chroot <<'COMPONENTS'
 #!/bin/sh
 set -eu
-dpkg --install /usr/share/majix/build/*.deb
+dpkg --install /usr/share/majix/build/majix-desktop_*.deb
 rm -- /usr/share/majix/build/majix-desktop_*.deb
 COMPONENTS
 chmod +x config/hooks/live/8990-majix-components.hook.chroot
